@@ -40,7 +40,7 @@ panels:
       - { label: Back, panel: main }
   voice:
     title: Voice chat
-    text: 'Press V to open the voice settings: choose your microphone, push-to-talk and volume. Tailscale must be on.'
+    text: 'Press V to open the voice settings: choose your microphone, push-to-talk, volume and how far your voice carries. Tailscale must be on.'
     buttons: *back
   music:
     title: Music discs

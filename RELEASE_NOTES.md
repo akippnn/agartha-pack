@@ -1,6 +1,6 @@
-**New in 1.1.1**
-- Fixes NeoForge refusing to start with "immediatelyfast requires minecraft 26.4.0". The NeoForge pack now starts and joins the server on Linux.
-- File names now include the version. Remove the older Agartha file when you update.
+**New in 1.1.2**
+- NeoForge: removed the Visuality mod, which crashed the game together with Iris when an armoured mob was nearby.
+- "Join Agartha" now shares a row with "Multiplayer" on the title screen.
+- Walls muffle voices and other sounds less, so you can hear each other in caves. If you already changed Block Absorption in Sound Physics, your setting stays.
 
-**New in 1.1.0**
-- First NeoForge version, and a Skins page in the Agartha menu. CustomSkinLoader was removed.
+NeoForge players need this version if they use Iris. 1.1.0 did not start on NeoForge at all.
