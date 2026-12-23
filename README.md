@@ -6,14 +6,26 @@ Emotes, voice chat, music discs, pictures, custom player models and more for the
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) or [NeoForge](https://neoforged.net/) for Minecraft 26.4.1.
 2. From the [latest release](https://github.com/akippnn/agartha-pack/releases/latest), download **one** file:
-   **`Agartha-Fabric-….zip`** if you use Fabric, or **`Agartha-NeoForge-….zip`** if you use NeoForge.
-3. Unpack it and copy **all** files from its `mods` folder to your Minecraft `mods` folder. Delete older `Agartha` files there first.
+   **`Agartha-Fabric-….jar`** if you use Fabric, or **`Agartha-NeoForge-….jar`** if you use NeoForge.
+3. Put it in your Minecraft `mods` folder. Delete older files there that start with `Agartha` or `PlayerAnimationLib` first.
+4. Start the game and click **Download mods**. When it is done, click **Quit to finish** and start the game again.
 
-With Prism Launcher or the Modrinth App, import the file from the `launcher` folder instead. It installs everything by itself.
+To switch mods off, click **Agartha mods** on the title screen.
 
-To leave some mods out, open "Single files" in the [list of releases](https://github.com/akippnn/agartha-pack/releases) and use
-the `every-mod.zip` for your mod loader. Always keep `agartha-helper`, and on Fabric also `fabric-api`. Don't use it together
-with the single Agartha file.
+If the game can't download the mods, open "Backup files" in the [list of releases](https://github.com/akippnn/agartha-pack/releases).
+It has a zip with the mods in one download, and files for Prism Launcher and the Modrinth App.
+
+## Updates
+
+The game looks for updates when it starts and downloads them while you play. **Update ready** then appears on the title
+screen. Click it to see how many mods change, and choose **Restart to update** or **Later**. You can join without updating.
+
+- Mods you switched off stay off, and mods you deleted stay deleted.
+- Your own mods are never changed. `config/agartha-installed.json` lists what the pack installed.
+- If an update is interrupted, the game finishes it the next time you close it.
+- For a new Minecraft version, download the new Agartha file from the latest release yourself.
+
+## Keys
 
 | Key | Opens |
 |---|---|
@@ -25,14 +37,16 @@ All keys can be changed in Options > Controls.
 
 ## Is it safe?
 
-- The included mods are their authors' unmodified files, downloaded from Modrinth and checked against its checksums.
+- The mods are their authors' unmodified files. The game downloads them from Modrinth.
   There are two exceptions, both on NeoForge: ImageFrame Client is [our own port](imageframe-neoforge/NOTICE.md), and
   ImmediatelyFast has one line changed so that it accepts Minecraft 26.4.1 (see `patch` in `pack.json`).
-  `CREDITS.md` in each release lists every mod, its licence and its source.
+  `CREDITS.md` in the backup files lists every mod, its licence and its source.
+- The game downloads only over https and only from Modrinth and GitHub. The list of mods comes from the latest release here,
+  and a file is only installed if its SHA-512 is the one in that list.
 - GitHub builds each release from this repository. Compare a file's SHA-256 with the list in the release, or run
-  `gh attestation verify Agartha-Fabric-1.3.0.zip --repo akippnn/agartha-pack`.
+  `gh attestation verify Agartha-Fabric-1.3.0.jar --repo akippnn/agartha-pack`.
 - The helper mod tells the server its version and whether you use a paid Minecraft account, shows menus and notices the server sends, and adds a join button to the
-  title screen. It never downloads or updates anything. Links open only after Minecraft asks you.
+  title screen. It installs and updates only the pack's mods, after you click. Links open only after Minecraft asks you.
 
 ## Build
 
@@ -44,6 +58,10 @@ Needs Java 25 and Python 3.
 ./pack test                  # build, then open the game with the Fabric result
 ./pack release 1.2.0         # set the version, then commit and push the tag v1.2.0 to publish
 ```
+
+A mod with `"download": "modrinth"` in `pack.json` is only in the list that the game reads, with its Modrinth address. Use it
+when the licence does not allow copies in our files. `./pack add` sets it by itself, and `./pack build` stops if such a mod
+ends up in `dist/`. Every Monday a workflow runs `./pack update` and opens a pull request if there are newer versions.
 
 `./pack --help` lists every command. The server plugin's menus and version rules are in `plugins/AgarthaPack/config.yml`.
 
