@@ -8,6 +8,17 @@ minimum-version: '1.0.0'
 latest-version: '1.0.0'
 release-url: 'https://github.com/akippnn/agartha-pack/releases/latest'
 
+# Other addresses of this server, at most 3. "Join Agartha" tests them next to the Tailscale address and uses the fastest.
+# Players get a change here on their next visit. Example: - { name: playit, address: 'example.joinmc.link' }
+routes: []
+
+# Routes to the gate in front of this server, at most 4, the preferred one first. "Join Agartha" uses these before the
+# addresses above, and moves to another one during the game if the current one stops or gets very slow. Examples:
+#   - { name: Tunnel, address: 'wss://mc.example.com/link' }
+#   - { name: Tailscale, address: 'link://agartha-mc:25567' }
+#   - { name: playit, address: 'link://example.joinmc.link:12345' }
+links: []
+
 # Panels for /menu and /pack open. Each button has a label and exactly one of:
 #   panel (opens another panel), command (runs as the player, with only their own permissions),
 #   or link (https only, asks the player first). Add paid: true or false to show a button only to players

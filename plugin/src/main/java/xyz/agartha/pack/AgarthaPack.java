@@ -40,6 +40,7 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 	private static final String CLICK = "agartha:click";
 	private static final String PANEL = "agartha:panel";
 	private static final String NOTICE = "agartha:notice";
+	private static final String ROUTES = "agartha:routes";
 	private static final int MISSING_NOTICE_SECONDS = 5;
 	private static final long CLICK_INTERVAL_NANOS = 200_000_000L;
 
@@ -53,7 +54,7 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 	public void onEnable() {
 		saveDefaultConfig();
 		for (String channel : List.of(HELLO, CLICK)) getServer().getMessenger().registerIncomingPluginChannel(this, channel, this);
-		for (String channel : List.of(PANEL, NOTICE)) getServer().getMessenger().registerOutgoingPluginChannel(this, channel);
+		for (String channel : List.of(PANEL, NOTICE, ROUTES)) getServer().getMessenger().registerOutgoingPluginChannel(this, channel);
 		getServer().getPluginManager().registerEvents(this, this);
 	}
 
@@ -124,6 +125,7 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		if (paidAccount) paid.add(player.getUniqueId());
 		getLogger().info(player.getName() + " has pack " + version);
 		if (prompted.remove(player.getUniqueId())) player.closeDialog();
+		sendRoutes(player);
 		String latest = getConfig().getString("latest-version", "0.0");
 		if (compare(version, latest) < 0 && !tooOld(version)) {
 			getServer().getScheduler().runTaskLater(this, () -> {
@@ -131,6 +133,22 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 				player.sendMessage(Component.text("Agartha pack " + latest + " is out. You have " + version + ". ", NamedTextColor.AQUA).append(link()));
 			}, 60L);
 		}
+	}
+
+	/** Tells the player's game which addresses lead here, for its join button. */
+	private void sendRoutes(Player player) {
+		JsonObject json = new JsonObject();
+		for (String key : List.of("routes", "links")) {
+			JsonArray routes = new JsonArray();
+			for (Map<?, ?> entry : getConfig().getMapList(key)) {
+				JsonObject route = new JsonObject();
+				route.addProperty("name", String.valueOf(entry.get("name")));
+				route.addProperty("address", String.valueOf(entry.get("address")));
+				routes.add(route);
+			}
+			json.add(key, routes);
+		}
+		send(player, ROUTES, json);
 	}
 
 	/** Applies the requirement to one player. */
