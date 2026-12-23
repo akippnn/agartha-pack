@@ -2,6 +2,7 @@ package xyz.agartha.helper;
 
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -14,6 +15,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ExecutionException;
@@ -37,6 +39,8 @@ final class Path implements Closeable {
 	static final int MAX_DATA = 16_384;
 	private static final byte[] MAGIC = {(byte) 0xFE, 'A', 'G', 'T', 1};
 	private static final int PING_EVERY_MS = 500;
+	/** The username that tells the gate that a path follows instead of a game. */
+	private static final String GREETER = "Agartha_Link";
 
 	final Route route;
 	private final DataInputStream in;
@@ -68,6 +72,7 @@ final class Path implements Closeable {
 				socket.setTcpNoDelay(true);
 				socket.connect(new InetSocketAddress(uri.getHost(), uri.getPort()), timeoutMs);
 				path = new Path(route, socket.getInputStream(), socket.getOutputStream(), socket);
+				path.out.write(greeting(uri.getHost(), uri.getPort()));
 			} catch (IOException e) {
 				socket.close();
 				throw e;
@@ -94,6 +99,28 @@ final class Path implements Closeable {
 		Thread.ofVirtual().name("agartha-path-read").start(path::read);
 		Thread.ofVirtual().name("agartha-path-ping").start(path::ping);
 		return path;
+	}
+
+	/** The start of a Minecraft login. playit cuts connections that begin with anything else. */
+	private static byte[] greeting(String host, int port) throws IOException {
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		DataOutputStream packets = new DataOutputStream(bytes);
+		byte[] name = host.getBytes(StandardCharsets.US_ASCII);
+		if (name.length > 100) throw new IOException("the address is too long");
+		packets.writeByte(name.length + 6);
+		packets.writeByte(0);
+		packets.writeByte(0); // game version, which nobody reads
+		packets.writeByte(name.length);
+		packets.write(name);
+		packets.writeShort(port);
+		packets.writeByte(2);
+		byte[] user = GREETER.getBytes(StandardCharsets.US_ASCII);
+		packets.writeByte(user.length + 18);
+		packets.writeByte(0);
+		packets.writeByte(user.length);
+		packets.write(user);
+		packets.write(new byte[16]);
+		return bytes.toByteArray();
 	}
 
 	/** Smoothed answer time in milliseconds, or -1 before the first answer. */
