@@ -34,7 +34,7 @@ jobs:
         if: github.ref_type == 'tag'
         uses: actions/attest-build-provenance@v3
         with:
-          subject-path: 'dist/public/*.jar,dist/public/*.zip'
+          subject-path: 'dist/public/*.jar,dist/public/*.zip,dist/public/*.mrpack'
       - name: Publish the release
         if: github.ref_type == 'tag'
         env:
