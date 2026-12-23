@@ -126,6 +126,27 @@ def nest(helper, target, loader, nested, credits):
         add(out, "CREDITS.md", credits)
 
 
+def profile(target, title, loader, release, helper, mods):
+    """Writes a Modrinth pack: launchers install the game, the loader and the mods from it, straight from Modrinth."""
+    pack, properties = load(), dict(re.findall(r"^(\w+)=(.+)$", (ROOT / "gradle.properties").read_text(), re.M))
+    files, own = [], [helper]
+    for mod, path, _, version in mods:
+        file = next((f for f in version.get("files", []) if f["filename"] == path.name), None)
+        if not file:  # built or patched here, so Modrinth does not have it
+            own.append(path)
+            continue
+        files.append({"path": f"mods/{path.name}", "hashes": {k: file["hashes"][k] for k in ("sha1", "sha512")},
+                      "env": {"client": "required", "server": "unsupported"}, "downloads": [file["url"]], "fileSize": file["size"]})
+    needs = {"minecraft": pack["minecraft"], **({"fabric-loader": properties["loader_version"]} if loader == "fabric"
+                                                else {"neoforge": properties["neoforge_version"]})}
+    index = {"formatVersion": 1, "game": "minecraft", "versionId": release, "name": "Agartha",
+             "summary": f"The Agartha pack for {title}", "files": files, "dependencies": needs}
+    with zipfile.ZipFile(target, "w") as out:
+        add(out, "modrinth.index.json", json.dumps(index, indent=2))
+        for path in own:
+            add(out, f"overrides/mods/{path.name}", path.read_bytes(), zipfile.ZIP_STORED)
+
+
 def credit_note(mod, loader):
     patch = mod.get("patch", {}).get(loader)
     return f" (modified: {patch['why']})" if patch else ""
@@ -150,12 +171,13 @@ def build(dist, release, mods):
             for path in [helpers[loader]] + [path for _, path, _, _ in mods[loader]]:
                 add(out, f"mods/{path.name}", path.read_bytes(), zipfile.ZIP_STORED)
             add(out, "CREDITS.md", credits)
+        profile(dist / f"Agartha-{title}-{release}.mrpack", title, loader, release, helpers[loader], mods[loader])
         for mod, path, _, _ in mods[loader]:
             if mod.get("separate"):
                 shutil.copy(path, dist / path.name)
     shutil.copy(ROOT / f"plugin/build/libs/AgarthaPack-{release}.jar", dist / f"AgarthaPack-plugin-{release}.jar")
     (dist / "CREDITS.md").write_text("\n".join(all_credits))
-    sums = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(dist.iterdir()) if p.suffix in (".jar", ".zip")]
+    sums = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(dist.iterdir()) if p.suffix in (".jar", ".zip", ".mrpack")]
     (dist / "SHA256SUMS").write_text("\n".join(sums) + "\n")
     print(dist.name, *sums, sep="\n")
 
