@@ -1,12 +1,19 @@
 package xyz.agartha.helper;
 
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -30,9 +37,11 @@ public final class Helper {
 	private static final Logger LOGGER = LoggerFactory.getLogger("agartha");
 	private static final int BUTTON_GAP = 4;
 	private static final String DEFAULT_ADDRESS = "agartha-mc";
+	private static final int GATE_PORT = 25567;
 	private static final SystemToast.SystemToastId NOTICE_TOAST = new SystemToast.SystemToastId(8000L);
 
 	public final KeyMapping menuKey = new KeyMapping("key.agartha.menu", InputConstants.KEY_J, KeyMapping.Category.MULTIPLAYER);
+	private static final int MAX_ROUTES = 4;
 	private final Loader loader;
 	private boolean helloSent;
 	private boolean started;
@@ -86,7 +95,7 @@ public final class Helper {
 		return Minecraft.getInstance().getUser().getProfileId().version() == 4;
 	}
 
-	/** Handles a panel or notice. Malformed messages are logged and ignored. */
+	/** Handles a panel, notice or route list. Malformed messages are logged and ignored. */
 	public void receive(Wire wire) {
 		Minecraft client = Minecraft.getInstance();
 		try {
@@ -97,6 +106,8 @@ public final class Helper {
 			} else if (wire.type() == Wire.NOTICE) {
 				SystemToast.addOrUpdate(client.gui.toastManager(), NOTICE_TOAST,
 					Component.literal(json.get("title").getAsString()), Component.literal(json.get("text").getAsString()));
+			} else if (wire.type() == Wire.ROUTES) {
+				saveRoutes(json);
 			}
 		} catch (RuntimeException e) {
 			LOGGER.warn("Ignored a malformed message from the server", e);
@@ -125,9 +136,28 @@ public final class Helper {
 	}
 
 	private void join(Screen parent) {
-		String address = address();
-		ServerData server = new ServerData("Agartha", address, ServerData.Type.OTHER);
-		ConnectScreen.startConnecting(parent, Minecraft.getInstance(), ServerAddress.parseString(address), server, false, null);
+		Minecraft.getInstance().gui.setScreen(new LinkScreen(this, parent, links()));
+	}
+
+	/** Joins without a {@link Link}, for when the server's gate can't be reached. */
+	void joinPlainly(Screen parent) {
+		List<Route> routes = routes();
+		if (routes.size() == 1) connect(parent, routes.getFirst().address());
+		else Minecraft.getInstance().gui.setScreen(new RouteScreen(this, parent, routes));
+	}
+
+	void connect(Screen parent, String address) {
+		connect(parent, address, ServerAddress.parseString(address));
+	}
+
+	/** Joins through a link. The game still sees the usual address, so what it remembers for the server stays the same. */
+	void connect(Screen parent, Link link) {
+		connect(parent, address(), ServerAddress.parseString("127.0.0.1:" + link.port()));
+	}
+
+	private static void connect(Screen parent, String shown, ServerAddress target) {
+		ServerData server = new ServerData("Agartha", shown, ServerData.Type.OTHER);
+		ConnectScreen.startConnecting(parent, Minecraft.getInstance(), target, server, false, null);
 	}
 
 	/** Applies {@link SoundTuning} the first time the game starts with it, so that later changes by the player stay. */
@@ -173,6 +203,81 @@ public final class Helper {
 			LOGGER.warn("Could not read agartha.json", e);
 		}
 		return DEFAULT_ADDRESS;
+	}
+
+	/** The address from the settings, then the other routes the server sent on an earlier visit. */
+	private List<Route> routes() {
+		List<Route> routes = new ArrayList<>();
+		routes.add(new Route("Tailscale", address()));
+		try {
+			JsonObject settings = settings();
+			if (settings.has("routes")) addRoutes(routes, settings.getAsJsonArray("routes"), ServerAddress::isValidAddress);
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("Could not read the routes in agartha.json", e);
+		}
+		return routes;
+	}
+
+	/** The routes to the server's gate, most preferred first, as the server sent them. New players start with Tailscale. */
+	private List<Route> links() {
+		List<Route> links = new ArrayList<>();
+		try {
+			JsonObject settings = settings();
+			if (settings.has("links")) addRoutes(links, settings.getAsJsonArray("links"), Helper::isLink);
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("Could not read the links in agartha.json", e);
+		}
+		if (links.isEmpty()) links.add(new Route("Tailscale", "link://" + ServerAddress.parseString(address()).getHost() + ":" + GATE_PORT));
+		return links;
+	}
+
+	private static boolean isLink(String address) {
+		try {
+			URI uri = new URI(address);
+			return uri.getHost() != null && ("wss".equals(uri.getScheme()) || "link".equals(uri.getScheme()) && uri.getPort() > 0);
+		} catch (URISyntaxException e) {
+			return false;
+		}
+	}
+
+	private static void addRoutes(List<Route> routes, JsonArray added, Predicate<String> valid) {
+		for (JsonElement element : added) {
+			JsonObject route = element.getAsJsonObject();
+			String name = route.get("name").getAsString();
+			String address = route.get("address").getAsString();
+			if (routes.size() < MAX_ROUTES && name.length() <= 24 && valid.test(address)
+				&& routes.stream().noneMatch(known -> known.address().equals(address))) routes.add(new Route(name, address));
+		}
+	}
+
+	/** Keeps the routes for the next join. Ignored on servers that were not reached over a known route. */
+	private void saveRoutes(JsonObject sent) {
+		ServerData server = Minecraft.getInstance().getCurrentServer();
+		if (server == null || routes().stream().noneMatch(route -> route.address().equals(server.ip))) return;
+		JsonArray routes = checked(sent, "routes", ServerAddress::isValidAddress);
+		JsonArray links = checked(sent, "links", Helper::isLink);
+		try {
+			JsonObject settings = settings();
+			if (routes.equals(settings.get("routes")) && links.equals(settings.get("links"))) return;
+			settings.add("routes", routes);
+			settings.add("links", links);
+			save(settings);
+		} catch (IOException e) {
+			LOGGER.warn("Could not save agartha.json", e);
+		}
+	}
+
+	private static JsonArray checked(JsonObject sent, String key, Predicate<String> valid) {
+		List<Route> routes = new ArrayList<>();
+		if (sent.has(key)) addRoutes(routes, sent.getAsJsonArray(key), valid);
+		JsonArray result = new JsonArray();
+		for (Route route : routes) {
+			JsonObject entry = new JsonObject();
+			entry.addProperty("name", route.name());
+			entry.addProperty("address", route.address());
+			result.add(entry);
+		}
+		return result;
 	}
 
 	/** Reads {@code config/agartha.json}, creating it on first use. */
