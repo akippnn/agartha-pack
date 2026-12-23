@@ -4,17 +4,16 @@ Emotes, voice chat, music discs, pictures, custom player models and more for the
 
 ## Install
 
-Use the file for your mod loader. The Fabric file does nothing on NeoForge, and the NeoForge file does nothing on Fabric.
-
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) or [NeoForge](https://neoforged.net/) for Minecraft 26.4.1.
-2. From the [latest release](https://github.com/akippnn/agartha-pack/releases/latest), download both of these:
-   - **`Agartha-Fabric-….jar`** if you use Fabric, or **`Agartha-NeoForge-….jar`** if you use NeoForge
-   - **`PlayerAnimationLibMerged-….jar`**, which works with both but refuses to run inside another jar
-3. Put both files in your Minecraft `mods` folder. Remove any older `Agartha` file, then start the game.
+2. From the [latest release](https://github.com/akippnn/agartha-pack/releases/latest), download **one** file:
+   **`Agartha-Fabric-….zip`** if you use Fabric, or **`Agartha-NeoForge-….zip`** if you use NeoForge.
+3. Unpack it and copy **all** files from its `mods` folder to your Minecraft `mods` folder. Delete older `Agartha` files there first.
 
-To leave some mods out, use `Agartha-Fabric-…-mods.zip` or `Agartha-NeoForge-…-mods.zip` instead. Copy the files you want
-from its `mods` folder. Always keep `agartha-helper`, and on Fabric also `fabric-api`. Don't use a zip together with the
-single Agartha file.
+With Prism Launcher or the Modrinth App, import the file from the `launcher` folder instead. It installs everything by itself.
+
+To leave some mods out, open "Single files" in the [list of releases](https://github.com/akippnn/agartha-pack/releases) and use
+the `every-mod.zip` for your mod loader. Always keep `agartha-helper`, and on Fabric also `fabric-api`. Don't use it together
+with the single Agartha file.
 
 | Key | Opens |
 |---|---|
@@ -30,8 +29,8 @@ All keys can be changed in Options > Controls.
   There are two exceptions, both on NeoForge: ImageFrame Client is [our own port](imageframe-neoforge/NOTICE.md), and
   ImmediatelyFast has one line changed so that it accepts Minecraft 26.4.1 (see `patch` in `pack.json`).
   `CREDITS.md` in each release lists every mod, its licence and its source.
-- GitHub builds each release from this repository. Compare a file's SHA-256 with `SHA256SUMS`, or run
-  `gh attestation verify Agartha-Fabric-1.1.1.jar --repo akippnn/agartha-pack`.
+- GitHub builds each release from this repository. Compare a file's SHA-256 with the list in the release, or run
+  `gh attestation verify Agartha-Fabric-1.3.0.zip --repo akippnn/agartha-pack`.
 - The helper mod tells the server its version and whether you use a paid Minecraft account, shows menus and notices the server sends, and adds a join button to the
   title screen. It never downloads or updates anything. Links open only after Minecraft asks you.
 

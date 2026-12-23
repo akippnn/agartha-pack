@@ -1,7 +1,8 @@
-**New in 1.2.0**
-- The Agartha menu (J) is now a real menu with cards for emotes, voice chat, skins, music, pictures, players, first-person body and player model. Skins, music and pictures have forms, so you don't have to type commands.
-- The menu shows the keys you have set, also after you change them. Orange means another action uses the same key, red means no key is set.
-- The first time you start the game, a short guide shows your keys and a few tips. You can continue 5 seconds after scrolling to the end.
-
-**From 1.1.2**
-- NeoForge: removed the Visuality mod, which crashed the game with Iris near armoured mobs.
+**New in 1.3.0**
+- One download for each mod loader, with everything in it. Before, the game did not start if the second file was missing.
+- The first start only shows a short welcome with a button to join. After you join, a line above the hotbar tells you the key for the Agartha menu.
+- The game picks the best connection to the server by itself and changes to another one while you play if it gets bad.
+- New player list on Tab with faces and 3D skins.
+- Sort inventories and chests, drag and scroll items with the mouse, see what is in a shulker box, and read what enchantments do.
+- Search in the key binds.
+- Less work for your computer: Dynamic FPS, BadOptimizations and Cull Leaves.
