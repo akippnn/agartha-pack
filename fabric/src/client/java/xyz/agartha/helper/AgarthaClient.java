@@ -5,10 +5,15 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.TitleScreen;
 
 /** Connects the shared {@link Helper} to Fabric. */
@@ -24,6 +29,17 @@ public final class AgarthaClient implements ClientModInitializer, Loader {
 		ClientPlayNetworking.registerGlobalReceiver(Wire.PANEL, (wire, context) -> helper.receive(wire));
 		ClientPlayNetworking.registerGlobalReceiver(Wire.NOTICE, (wire, context) -> helper.receive(wire));
 		ClientPlayNetworking.registerGlobalReceiver(Wire.ROUTES, (wire, context) -> helper.receive(wire));
+		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, original -> new HudElement() {
+			@Override
+			public void update(DeltaTracker delta) {
+				original.update(delta);
+			}
+
+			@Override
+			public void extractRenderState(GuiGraphicsExtractor graphics) {
+				if (!helper.playerList(graphics)) original.extractRenderState(graphics);
+			}
+		});
 		KeyMappingHelper.registerKeyMapping(helper.menuKey);
 		ClientTickEvents.END_CLIENT_TICK.register(helper::tick);
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
