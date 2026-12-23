@@ -143,6 +143,12 @@
       "slug": "midnightlib",
       "why": "Needed by ImageFrame Client",
       "neoforge": "rcbT5Dbg"
+    },
+    {
+      "slug": "clientsort",
+      "why": "Inventory and chest sorting",
+      "fabric": "XNG9jjKL",
+      "neoforge": "R35Jq5H3"
     }
   ]
 }
