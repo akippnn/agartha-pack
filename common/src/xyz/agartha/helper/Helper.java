@@ -14,6 +14,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
@@ -21,9 +22,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Client half of the Agartha helper, shared by both mod loaders. It reports the pack version, shows panels and
- * notices the server sends, and adds a join button to the title screen. It never downloads files, and the only
- * command it runs is {@code /menu}, when the player presses the menu key. Call it from the client thread only.
+ * Client half of the Agartha helper, shared by both mod loaders. It reports the pack version, shows the menu and the
+ * notices the server sends, and adds a join button to the title screen. It never downloads files, and it only runs
+ * commands when the player clicks a menu button. Call it from the client thread only.
  */
 public final class Helper {
 	private static final Logger LOGGER = LoggerFactory.getLogger("agartha");
@@ -35,6 +36,8 @@ public final class Helper {
 	private final Loader loader;
 	private boolean helloSent;
 	private boolean started;
+	private boolean guidePending;
+	private KeyMapping pendingKey;
 
 	public Helper(Loader loader) {
 		this.loader = loader;
@@ -45,6 +48,11 @@ public final class Helper {
 		if (!started) {
 			started = true;
 			tuneSoundOnce();
+			guidePending = !guideWasRead();
+		}
+		if (guidePending && client.gui.screen() instanceof TitleScreen title) {
+			guidePending = false;
+			client.gui.setScreen(new GuideScreen(this, title, true));
 		}
 		boolean pressed = false;
 		while (menuKey.consumeClick()) pressed = true;
@@ -57,11 +65,25 @@ public final class Helper {
 			helloSent = true;
 			JsonObject hello = new JsonObject();
 			hello.addProperty("version", loader.version());
-			// Accounts from Mojang have random (version 4) ids; offline ones are derived from the name.
-			hello.addProperty("paid", client.getUser().getProfileId().version() == 4);
+			hello.addProperty("paid", paidAccount());
 			loader.send(new Wire(Wire.HELLO, hello.toString()));
 		}
-		if (pressed) client.getConnection().sendCommand("menu");
+		if (pendingKey != null && client.gui.screen() == null) {
+			Keys.press(pendingKey);
+			pendingKey = null;
+		}
+		if (pressed) client.gui.setScreen(new MenuScreen(this));
+	}
+
+	/** Closes the current screen and then acts as if the player pressed this key, to open another mod's screen. */
+	void pressAfterClosing(KeyMapping key) {
+		Minecraft.getInstance().gui.setScreen(null);
+		pendingKey = key;
+	}
+
+	/** Accounts from Mojang have random (version 4) ids; offline ones are derived from the name. */
+	boolean paidAccount() {
+		return Minecraft.getInstance().getUser().getProfileId().version() == 4;
 	}
 
 	/** Handles a panel or notice. Malformed messages are logged and ignored. */
@@ -70,7 +92,8 @@ public final class Helper {
 		try {
 			JsonObject json = wire.parse();
 			if (wire.type() == Wire.PANEL) {
-				client.gui.setScreen(new PanelScreen(loader, json));
+				// The full menu replaces the server's plain main panel, which /menu still sends.
+				client.gui.setScreen("main".equals(json.get("id").getAsString()) ? new MenuScreen(this) : new PanelScreen(loader, json));
 			} else if (wire.type() == Wire.NOTICE) {
 				SystemToast.addOrUpdate(client.gui.toastManager(), NOTICE_TOAST,
 					Component.literal(json.get("title").getAsString()), Component.literal(json.get("text").getAsString()));
@@ -117,6 +140,26 @@ public final class Helper {
 			save(settings);
 		} catch (IOException | ReflectiveOperationException | RuntimeException e) {
 			LOGGER.warn("Could not adjust the sound physics settings", e);
+		}
+	}
+
+	private boolean guideWasRead() {
+		try {
+			return settings().has("guideRead");
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("Could not read agartha.json", e);
+			return true;
+		}
+	}
+
+	/** Remembers that the player finished the {@link GuideScreen}, so it is not required again. */
+	void guideRead() {
+		try {
+			JsonObject settings = settings();
+			settings.addProperty("guideRead", true);
+			save(settings);
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("Could not save agartha.json", e);
 		}
 	}
 
