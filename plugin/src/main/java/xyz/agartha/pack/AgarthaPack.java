@@ -32,6 +32,7 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 	private static final String CLICK = "agartha:click";
 	private static final String PANEL = "agartha:panel";
 	private static final String NOTICE = "agartha:notice";
+	private static final int MISSING_NOTICE_SECONDS = 4;
 	private static final long CLICK_INTERVAL_NANOS = 200_000_000L;
 
 	private final Map<UUID, String> versions = new ConcurrentHashMap<>();
@@ -48,7 +49,18 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 	@EventHandler
 	public void onJoin(PlayerJoinEvent event) {
 		Player player = event.getPlayer();
-		getServer().getScheduler().runTaskLater(this, () -> check(player), Math.max(3, getConfig().getInt("grace-seconds")) * 20L);
+		int grace = Math.max(MISSING_NOTICE_SECONDS + 5, getConfig().getInt("grace-seconds"));
+		getServer().getScheduler().runTaskLater(this, () -> announceMissing(player, grace - MISSING_NOTICE_SECONDS), MISSING_NOTICE_SECONDS * 20L);
+		getServer().getScheduler().runTaskLater(this, () -> check(player), grace * 20L);
+	}
+
+	/** Tells everyone that a player joined without the pack, and tells that player how to get it. */
+	private void announceMissing(Player player, int secondsLeft) {
+		if (!player.isOnline() || versions.containsKey(player.getUniqueId())) return;
+		Bukkit.broadcast(Component.text(player.getName() + " joined without the Agartha pack. ", NamedTextColor.YELLOW).append(link()));
+		if (getConfig().getBoolean("require")) {
+			player.sendMessage(Component.text("You need the pack to play here. You will be disconnected in " + secondsLeft + " seconds.", NamedTextColor.RED));
+		}
 	}
 
 	@EventHandler
