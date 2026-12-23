@@ -7,12 +7,12 @@
   ./pack remove SLUG
   ./pack update                     move every mod to its newest version
   ./pack release 1.1.0              set the pack version
-  ./pack build                      compile and write dist/public
+  ./pack build                      compile and write dist/public, and the single files to dist/public-extras
   ./pack test [HOST:PORT]           build, then open the game with the Fabric files
 
 SLUG is the last part of a mod's Modrinth address. Mods marked "friendsOnly" have a licence that does not clearly
 allow sharing copies: they are left out of dist/public, and dist/friends is written with them included. Mods marked "separate" refuse to
-run inside another jar and are copied next to the Agartha jars.
+run inside another jar and lie beside the Agartha jar in the download.
 """
 import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request, zipfile
 
@@ -147,14 +147,32 @@ def profile(target, title, loader, release, helper, mods):
             add(out, f"overrides/mods/{path.name}", path.read_bytes(), zipfile.ZIP_STORED)
 
 
+INSTALL = """Agartha pack {release} for {title}, Minecraft {minecraft}
+
+With a mods folder
+1. Install {title} for Minecraft {minecraft} if you have not yet: {site}
+2. Open your Minecraft folder and then "mods" in it.
+3. Delete older files there that start with "Agartha" or "PlayerAnimationLib".
+4. Copy ALL files from the "mods" folder of this download into it. The game does not start with only one of them.
+5. Start the game with {title}.
+
+With Prism Launcher or the Modrinth App
+Import the file in the folder "launcher". It installs the game, {title} and all mods by itself.
+"""
+SITES = {"fabric": "https://fabricmc.net/use/installer/", "neoforge": "https://neoforged.net/"}
+
+
 def credit_note(mod, loader):
     patch = mod.get("patch", {}).get(loader)
     return f" (modified: {patch['why']})" if patch else ""
 
 
 def build(dist, release, mods):
-    """mods maps each loader to its list of (entry, path, project, version)."""
-    dist.mkdir(parents=True)
+    """Writes one archive for each loader to dist, with all a player needs, and everything as single files to the folder
+    beside it. mods maps each loader to its list of (entry, path, project, version)."""
+    extras = dist.with_name(dist.name + "-extras")
+    for folder in (dist, extras):
+        folder.mkdir(parents=True)
     helpers = {"fabric": ROOT / f"fabric/build/libs/agartha-helper-{release}.jar",
                "neoforge": ROOT / f"neoforge/build/libs/agartha-helper-neoforge-{release}.jar"}
     all_credits = []
@@ -166,20 +184,29 @@ def build(dist, release, mods):
                            f"| {project['license']['id']} | {project['source_url']} | {mod['why']}{credit_note(mod, loader)} |")
         credits = "\n".join(credits) + "\n"
         all_credits.append(credits)
-        nest(helpers[loader], dist / f"Agartha-{title}-{release}.jar", loader, [m for m in mods[loader] if not m[0].get("separate")], credits)
-        with zipfile.ZipFile(dist / f"Agartha-{title}-{release}-mods.zip", "w") as out:
+        jar, launcher = extras / f"Agartha-{title}-{release}.jar", extras / f"Agartha-{title}-{release}.mrpack"
+        nest(helpers[loader], jar, loader, [m for m in mods[loader] if not m[0].get("separate")], credits)
+        with zipfile.ZipFile(extras / f"Agartha-{title}-{release}-every-mod.zip", "w") as out:
             for path in [helpers[loader]] + [path for _, path, _, _ in mods[loader]]:
                 add(out, f"mods/{path.name}", path.read_bytes(), zipfile.ZIP_STORED)
             add(out, "CREDITS.md", credits)
-        profile(dist / f"Agartha-{title}-{release}.mrpack", title, loader, release, helpers[loader], mods[loader])
-        for mod, path, _, _ in mods[loader]:
-            if mod.get("separate"):
-                shutil.copy(path, dist / path.name)
-    shutil.copy(ROOT / f"plugin/build/libs/AgarthaPack-{release}.jar", dist / f"AgarthaPack-plugin-{release}.jar")
-    (dist / "CREDITS.md").write_text("\n".join(all_credits))
-    sums = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(dist.iterdir()) if p.suffix in (".jar", ".zip", ".mrpack")]
-    (dist / "SHA256SUMS").write_text("\n".join(sums) + "\n")
-    print(dist.name, *sums, sep="\n")
+        profile(launcher, title, loader, release, helpers[loader], mods[loader])
+        separate = [path for mod, path, _, _ in mods[loader] if mod.get("separate")]
+        for path in separate:
+            shutil.copy(path, extras / path.name)
+        with zipfile.ZipFile(dist / f"Agartha-{title}-{release}.zip", "w") as out:
+            guide = INSTALL.format(release=release, title=title, minecraft=load()["minecraft"], site=SITES[loader])
+            add(out, "HOW TO INSTALL.txt", guide.replace("\n", "\r\n"))
+            for path in [jar] + separate:
+                add(out, f"mods/{path.name}", path.read_bytes(), zipfile.ZIP_STORED)
+            add(out, f"launcher/{launcher.name}", launcher.read_bytes(), zipfile.ZIP_STORED)
+            add(out, "CREDITS.md", credits)
+    shutil.copy(ROOT / f"plugin/build/libs/AgarthaPack-{release}.jar", extras / f"AgarthaPack-plugin-{release}.jar")
+    (extras / "CREDITS.md").write_text("\n".join(all_credits))
+    for folder, name in ((dist, "SHA256SUMS-archives"), (extras, "SHA256SUMS")):
+        sums = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(folder.iterdir()) if p.suffix in (".jar", ".zip", ".mrpack")]
+        (extras / name).write_text("\n".join(sums) + "\n")
+        print(folder.name, *sums, sep="\n")
 
 
 def gradle(*args):
