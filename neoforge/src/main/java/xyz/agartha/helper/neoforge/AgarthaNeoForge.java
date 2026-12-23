@@ -32,7 +32,8 @@ public final class AgarthaNeoForge implements Loader {
 			.playToServer(Wire.HELLO, Wire.codec(Wire.HELLO), (wire, context) -> {})
 			.playToServer(Wire.CLICK, Wire.codec(Wire.CLICK), (wire, context) -> {})
 			.playToClient(Wire.PANEL, Wire.codec(Wire.PANEL), (wire, context) -> helper.receive(wire))
-			.playToClient(Wire.NOTICE, Wire.codec(Wire.NOTICE), (wire, context) -> helper.receive(wire)));
+			.playToClient(Wire.NOTICE, Wire.codec(Wire.NOTICE), (wire, context) -> helper.receive(wire))
+			.playToClient(Wire.ROUTES, Wire.codec(Wire.ROUTES), (wire, context) -> helper.receive(wire)));
 		modBus.addListener(RegisterKeyMappingsEvent.class, event -> event.register(helper.menuKey));
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> helper.tick(Minecraft.getInstance()));
 		NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class, event -> {
