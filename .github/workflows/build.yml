@@ -43,10 +43,10 @@ jobs:
           {
             echo "Put two files in your \`mods\` folder: the Agartha file for your mod loader, and **PlayerAnimationLibMerged-….jar**."
             echo
-            echo "- Fabric: **Agartha-Fabric.jar**"
-            echo "- NeoForge: **Agartha-NeoForge.jar**"
+            echo "- Fabric: **Agartha-Fabric-${GITHUB_REF_NAME#v}.jar**"
+            echo "- NeoForge: **Agartha-NeoForge-${GITHUB_REF_NAME#v}.jar**"
             echo
-            echo "Remove any older Agartha file first. The -mods.zip files have every mod as a separate file, for people who want to leave some out. AgarthaPack-plugin.jar is only for the server."
+            echo "Remove any older Agartha file first. The -mods.zip files have every mod as a separate file, for people who want to leave some out. AgarthaPack-plugin is only for the server."
             echo
             if [ -f RELEASE_NOTES.md ]; then cat RELEASE_NOTES.md; echo; fi
             echo '```'

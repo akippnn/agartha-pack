@@ -90,12 +90,12 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		String brand = String.valueOf(player.getClientBrandName()).toLowerCase(Locale.ROOT);
 		boolean neoForge = brand.contains("neoforge");
 		if (!neoForge && !brand.contains("fabric")) {
-			return "Install Fabric or NeoForge first. Then put the Agartha file for that loader (Agartha-Fabric.jar or Agartha-NeoForge.jar) and the PlayerAnimationLib file in your mods folder.";
+			return "Install Fabric or NeoForge first. Then put the Agartha file for that loader (Agartha-Fabric or Agartha-NeoForge) and the PlayerAnimationLib file in your mods folder.";
 		}
 		String mine = neoForge ? "NeoForge" : "Fabric";
 		String other = neoForge ? "Fabric" : "NeoForge";
-		return "You are using " + mine + ", so you need Agartha-" + mine + ".jar and the PlayerAnimationLib file in your mods folder. If you downloaded Agartha-"
-			+ other + ".jar, that one is for " + other + ". Just swap it for the " + mine + " one.";
+		return "You are using " + mine + ", so you need the Agartha-" + mine + " file and the PlayerAnimationLib file in your mods folder. If you downloaded Agartha-"
+			+ other + ", that one is for " + other + ". Just swap it for the " + mine + " one.";
 	}
 
 	@EventHandler

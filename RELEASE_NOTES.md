@@ -1,4 +1,6 @@
+**New in 1.1.1**
+- Fixes NeoForge refusing to start with "immediatelyfast requires minecraft 26.4.0". The NeoForge pack now starts and joins the server on Linux.
+- File names now include the version. Remove the older Agartha file when you update.
+
 **New in 1.1.0**
-- First NeoForge version. It builds, but nobody has tested it in the game yet, so please report problems.
-- Skins page in the Agartha menu (it needs the matching server update). CustomSkinLoader was removed.
-- The old `Agartha.jar` is now called `Agartha-Fabric.jar`.
+- First NeoForge version, and a Skins page in the Agartha menu. CustomSkinLoader was removed.
