@@ -9,19 +9,20 @@ final class SoundTuning {
 
 	private SoundTuning() {}
 
-	/** Changes the setting unless the player already did. Does nothing if the mod is missing. */
-	static void apply() throws ReflectiveOperationException {
+	/** Changes the setting unless the player already did. Returns false if the mod is missing. */
+	static boolean apply() throws ReflectiveOperationException {
 		Class<?> mod;
 		try {
 			mod = Class.forName("com.sonicether.soundphysics.SoundPhysicsMod");
 		} catch (ClassNotFoundException e) {
-			return;
+			return false;
 		}
 		Object config = mod.getField("CONFIG").get(null);
 		Object entry = config.getClass().getField("blockAbsorption").get(config);
 		Class<?> type = config.getClass().getField("blockAbsorption").getType();
-		if (!type.getMethod("get").invoke(entry).equals(type.getMethod("getDefault").invoke(entry))) return;
+		if (!type.getMethod("get").invoke(entry).equals(type.getMethod("getDefault").invoke(entry))) return true;
 		type.getMethod("set", Object.class).invoke(entry, BLOCK_ABSORPTION);
 		type.getMethod("save").invoke(entry);
+		return true;
 	}
 }

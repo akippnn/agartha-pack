@@ -9,6 +9,12 @@ public interface Loader {
 
 	Path configDir();
 
+	/** The name in the release's file names, such as fabric. */
+	String name();
+
+	/** The file of this mod, or null if it was not loaded from a file of its own. */
+	Path file();
+
 	/** Whether the connected server has the Agartha plugin. Only called while connected. */
 	boolean serverListens();
 

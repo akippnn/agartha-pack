@@ -80,13 +80,13 @@ final class ModsScreen extends BoxScreen {
 			if (isOverScrollbar(event.x(), event.y())) return;
 			int y = getY() - (int) scrollAmount();
 			for (String group : mods.groups()) {
-				List<ModList.Entry> entries = mods.in(group);
+				List<PackList.Entry> entries = mods.in(group);
 				if (hit(event.y(), y)) {
 					boolean on = entries.stream().noneMatch(mods::isOn);
 					entries.forEach(mod -> mods.set(mod, on));
 				}
 				y += ROW;
-				for (ModList.Entry mod : entries) {
+				for (PackList.Entry mod : entries) {
 					if (hit(event.y(), y)) mods.set(mod, !mods.isOn(mod));
 					y += ROW;
 				}
@@ -104,12 +104,12 @@ final class ModsScreen extends BoxScreen {
 			graphics.enableScissor(getX(), getY(), getX() + width, getY() + height);
 			int y = getY() - (int) scrollAmount();
 			for (String group : mods.groups()) {
-				List<ModList.Entry> entries = mods.in(group);
+				List<PackList.Entry> entries = mods.in(group);
 				long on = entries.stream().filter(mods::isOn).count();
 				box(graphics, getX(), y, on == entries.size(), on > 0);
 				graphics.text(font, group, getX() + BOX + 6, y + 3, ACCENT);
 				y += ROW;
-				for (ModList.Entry mod : entries) {
+				for (PackList.Entry mod : entries) {
 					boolean isOn = mods.isOn(mod);
 					box(graphics, getX() + 14, y, isOn, isOn);
 					int x = getX() + 14 + BOX + 6;
