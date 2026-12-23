@@ -29,28 +29,48 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: pack
-          path: dist/public/
+          path: |
+            dist/public/
+            dist/public-extras/
       - name: Attest the files
         if: github.ref_type == 'tag'
         uses: actions/attest-build-provenance@v3
         with:
-          subject-path: 'dist/public/*.jar,dist/public/*.zip,dist/public/*.mrpack'
-      - name: Publish the release
+          subject-path: 'dist/public/*.zip,dist/public-extras/*.jar,dist/public-extras/*.zip,dist/public-extras/*.mrpack'
+      - name: Publish the releases
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          version="${GITHUB_REF_NAME#v}"
+          extras="files-$version"
+          releases="https://github.com/$GITHUB_REPOSITORY/releases/tag"
+          # The single files come first and as a pre-release, so that they never show up as the latest release.
           {
-            echo "Put two files in your \`mods\` folder: the Agartha file for your mod loader, and **PlayerAnimationLibMerged-….jar**."
+            echo "Most people want [Agartha pack $version]($releases/$GITHUB_REF_NAME) instead."
             echo
-            echo "- Fabric: **Agartha-Fabric-${GITHUB_REF_NAME#v}.jar**"
-            echo "- NeoForge: **Agartha-NeoForge-${GITHUB_REF_NAME#v}.jar**"
+            echo "These are the same files one by one, for the server and for people who want to leave some mods out."
             echo
-            echo "Remove any older Agartha file first. The -mods.zip files have every mod as a separate file, for people who want to leave some out. AgarthaPack-plugin is only for the server."
+            echo "- **every-mod.zip**: every mod as a file of its own. Always keep agartha-helper, and on Fabric also fabric-api."
+            echo "- **.mrpack**: for Prism Launcher and the Modrinth App."
+            echo "- **AgarthaPack-plugin**: only for the server."
+            echo
+            echo '```'
+            cat dist/public-extras/SHA256SUMS
+            echo '```'
+          } > extras.md
+          gh release create "$extras" --target "$GITHUB_SHA" --prerelease --latest=false --title "Single files $version" --notes-file extras.md dist/public-extras/*
+          {
+            echo "Download **one** file, unpack it, and follow HOW TO INSTALL inside:"
+            echo
+            echo "- You use Fabric: **Agartha-Fabric-$version.zip**"
+            echo "- You use NeoForge: **Agartha-NeoForge-$version.zip**"
             echo
             if [ -f RELEASE_NOTES.md ]; then cat RELEASE_NOTES.md; echo; fi
+            echo "[Every mod as a single file]($releases/$extras)"
+            echo
             echo '```'
-            cat dist/public/SHA256SUMS
+            cat dist/public-extras/SHA256SUMS-archives
             echo '```'
           } > notes.md
-          gh release create "$GITHUB_REF_NAME" --title "Agartha pack ${GITHUB_REF_NAME#v}" --notes-file notes.md dist/public/*
+          gh release create "$GITHUB_REF_NAME" --latest --title "Agartha pack $version" --notes-file notes.md dist/public/*

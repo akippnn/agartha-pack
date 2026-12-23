@@ -18,7 +18,7 @@ tasks.withType(JavaCompile).configureEach { options.release = 25 }
 
 // Starts a real client with the files players get: ./gradlew :fabric:packClient -Pjoin=127.0.0.1:25599
 tasks.register('packClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-	mods.setFrom(fileTree(rootProject.file(rootProject.file('dist/friends').exists() ? 'dist/friends' : 'dist/public')) { include '*.jar'; exclude 'AgarthaPack-plugin-*.jar', 'Agartha-NeoForge-*.jar' })
+	mods.setFrom(fileTree(rootProject.file(rootProject.file('dist/friends-extras').exists() ? 'dist/friends-extras' : 'dist/public-extras')) { include '*.jar'; exclude 'AgarthaPack-plugin-*.jar', 'Agartha-NeoForge-*.jar' })
 	runDir = rootProject.file('build/client')
 	if (project.hasProperty('join')) programArgs.addAll('--quickPlayMultiplayer', project.property('join'))
 }
