@@ -149,6 +149,72 @@
       "why": "Inventory and chest sorting",
       "fabric": "XNG9jjKL",
       "neoforge": "R35Jq5H3"
+    },
+    {
+      "slug": "mouse-tweaks",
+      "why": "Drag and scroll items in inventories",
+      "fabric": "pzdze2tj",
+      "neoforge": "s17Qw4xN"
+    },
+    {
+      "slug": "shulkerboxtooltip",
+      "why": "See what is in a shulker box",
+      "fabric": "KdyofmCJ",
+      "neoforge": "G95RLgdC"
+    },
+    {
+      "slug": "enchantment-descriptions",
+      "why": "Explains enchantments",
+      "fabric": "lrcEeONR",
+      "neoforge": "sEpqAnb8"
+    },
+    {
+      "slug": "prickle",
+      "why": "Needed by Enchantment Descriptions",
+      "fabric": "lsOzwrs6",
+      "neoforge": "ZyfSV8Ta"
+    },
+    {
+      "slug": "controlling",
+      "why": "Search in the key binds",
+      "fabric": "JlOaVcRt",
+      "neoforge": "nNDMYWAk"
+    },
+    {
+      "slug": "searchables",
+      "why": "Needed by Controlling",
+      "fabric": "ttRU5elY",
+      "neoforge": "fA1OdlSL"
+    },
+    {
+      "slug": "dynamic-fps",
+      "why": "Saves power while the game is in the background",
+      "fabric": "OmooUgIq",
+      "neoforge": "LuOkin3t"
+    },
+    {
+      "slug": "badoptimizations",
+      "why": "Faster game in small ways",
+      "fabric": "Yvs8Kmgr",
+      "neoforge": "Yvs8Kmgr"
+    },
+    {
+      "slug": "cull-leaves",
+      "why": "Faster leaves",
+      "fabric": "lEzy1tST",
+      "neoforge": "UQaPPiWo"
+    },
+    {
+      "slug": "fast-ip-ping",
+      "why": "Faster server list",
+      "fabric": "fTWRbnZz",
+      "neoforge": "fTWRbnZz"
+    },
+    {
+      "slug": "boat-item-view",
+      "why": "See your items while rowing",
+      "fabric": "7eqGnyQf",
+      "neoforge": "s3EGSVDy"
     }
   ]
 }
