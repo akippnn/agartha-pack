@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.metadata.ModOrigin;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -48,12 +49,24 @@ public final class AgarthaClient implements ClientModInitializer, Loader {
 			Screens.getWidgets(screen).add(helper.joinButton(screen));
 			Button mods = helper.modsButton(screen);
 			if (mods != null) Screens.getWidgets(screen).add(mods);
+			Screens.getWidgets(screen).add(helper.updateButton(screen));
 		});
 	}
 
 	@Override
 	public String version() {
 		return FabricLoader.getInstance().getModContainer("agartha").orElseThrow().getMetadata().getVersion().getFriendlyString();
+	}
+
+	@Override
+	public String name() {
+		return "fabric";
+	}
+
+	@Override
+	public Path file() {
+		ModOrigin origin = FabricLoader.getInstance().getModContainer("agartha").orElseThrow().getOrigin();
+		return origin.getKind() == ModOrigin.Kind.PATH ? origin.getPaths().getFirst() : null;
 	}
 
 	@Override

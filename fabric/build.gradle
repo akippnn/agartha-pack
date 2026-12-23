@@ -16,9 +16,11 @@ processResources {
 }
 tasks.withType(JavaCompile).configureEach { options.release = 25 }
 
-// Starts a real client with the mods in build/client/mods, where ./pack test puts what players get
+// Starts a real client with the mods in build/client/mods, where ./pack test puts what players get.
+// -PclientDir=DIR uses another game folder, and -PtestList=URL reads the list of mods from a server on this computer.
 tasks.register('packClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	mods.setFrom()
-	runDir = rootProject.file('build/client')
+	runDir = rootProject.file(project.findProperty('clientDir') ?: 'build/client')
+	if (project.hasProperty('testList')) jvmArgs.add("-Dagartha.test.list=${project.property('testList')}")
 	if (project.hasProperty('join')) programArgs.addAll('--quickPlayMultiplayer', project.property('join'))
 }
