@@ -19,6 +19,9 @@ public record Wire(Type<Wire> type, String json) implements CustomPacketPayload 
 	/** Server to client: shows a short notice in the corner. */
 	public static final Type<Wire> NOTICE = channel("notice");
 
+	/** Server to client: the addresses the server can be reached at, for the join button. */
+	public static final Type<Wire> ROUTES = channel("routes");
+
 	private static final int MAX_BYTES = 30_000;
 
 	private static Type<Wire> channel(String name) {
