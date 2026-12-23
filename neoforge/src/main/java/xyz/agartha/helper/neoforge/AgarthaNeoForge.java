@@ -10,7 +10,9 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
@@ -34,6 +36,9 @@ public final class AgarthaNeoForge implements Loader {
 			.playToClient(Wire.PANEL, Wire.codec(Wire.PANEL), (wire, context) -> helper.receive(wire))
 			.playToClient(Wire.NOTICE, Wire.codec(Wire.NOTICE), (wire, context) -> helper.receive(wire))
 			.playToClient(Wire.ROUTES, Wire.codec(Wire.ROUTES), (wire, context) -> helper.receive(wire)));
+		NeoForge.EVENT_BUS.addListener(RenderHudLayerEvent.Pre.class, event -> {
+			if (event.getName().equals(VanillaHudLayers.TAB_LIST) && helper.playerList(event.getGuiGraphics())) event.setCanceled(true);
+		});
 		modBus.addListener(RegisterKeyMappingsEvent.class, event -> event.register(helper.menuKey));
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> helper.tick(Minecraft.getInstance()));
 		NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class, event -> {
