@@ -40,14 +40,16 @@ final class MenuScreen extends BoxScreen {
 		keyCard(Items.ENDER_EYE, "First-person body", "Show or hide your own body", Keys.FIRST_PERSON);
 		keyCard(Items.NAME_TAG, "Player model", "Gestures and model editor", Keys.MODEL);
 
-		int third = (boxWidth - 2 * PADDING - 2 * GAP) / 3;
+		int quarter = (boxWidth - 2 * PADDING - 3 * GAP) / 4;
 		int y = top + boxHeight - 24;
 		addRenderableWidget(Button.builder(Component.literal("Keys and tips"), button -> open(new GuideScreen(helper, this)))
-			.bounds(left + PADDING, y, third, 18).build());
+			.bounds(left + PADDING, y, quarter, 18).build());
 		addRenderableWidget(Button.builder(Component.literal("Change keys"), button -> changeKeys())
-			.bounds(left + PADDING + third + GAP, y, third, 18).build());
+			.bounds(left + PADDING + quarter + GAP, y, quarter, 18).build());
+		addRenderableWidget(Button.builder(Component.literal("Mods"), button -> helper.openMods(this))
+			.bounds(left + PADDING + 2 * (quarter + GAP), y, quarter, 18).build()).active = helper.mods() != null;
 		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-			.bounds(left + PADDING + 2 * (third + GAP), y, third, 18).build());
+			.bounds(left + PADDING + 3 * (quarter + GAP), y, quarter, 18).build());
 	}
 
 	private void keyCard(Item icon, String title, String description, String keyName) {

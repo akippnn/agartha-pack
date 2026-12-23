@@ -168,6 +168,26 @@ public final class Helper {
 		return join;
 	}
 
+	/** A small button in the title screen's top right corner for switching mods, or null if that is not possible here. */
+	public Button modsButton(Screen titleScreen) {
+		ModList mods = mods();
+		return mods == null ? null : Button.builder(Component.literal("Agartha mods"), button -> openMods(titleScreen)).bounds(titleScreen.width - 94, 4, 90, 20).build();
+	}
+
+	void openMods(Screen parent) {
+		ModList mods = mods();
+		if (mods != null) Minecraft.getInstance().gui.setScreen(new ModsScreen(this, parent, mods));
+	}
+
+	ModList mods() {
+		try {
+			return ModList.load(loader.configDir().resolveSibling("mods"));
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("Could not read the list of mods", e);
+			return null;
+		}
+	}
+
 	void join(Screen parent) {
 		Minecraft.getInstance().gui.setScreen(new LinkScreen(this, parent, links()));
 	}
