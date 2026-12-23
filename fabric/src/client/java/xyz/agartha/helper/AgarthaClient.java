@@ -20,8 +20,10 @@ public final class AgarthaClient implements ClientModInitializer, Loader {
 		PayloadTypeRegistry.serverboundPlay().register(Wire.CLICK, Wire.codec(Wire.CLICK));
 		PayloadTypeRegistry.clientboundPlay().register(Wire.PANEL, Wire.codec(Wire.PANEL));
 		PayloadTypeRegistry.clientboundPlay().register(Wire.NOTICE, Wire.codec(Wire.NOTICE));
+		PayloadTypeRegistry.clientboundPlay().register(Wire.ROUTES, Wire.codec(Wire.ROUTES));
 		ClientPlayNetworking.registerGlobalReceiver(Wire.PANEL, (wire, context) -> helper.receive(wire));
 		ClientPlayNetworking.registerGlobalReceiver(Wire.NOTICE, (wire, context) -> helper.receive(wire));
+		ClientPlayNetworking.registerGlobalReceiver(Wire.ROUTES, (wire, context) -> helper.receive(wire));
 		KeyMappingHelper.registerKeyMapping(helper.menuKey);
 		ClientTickEvents.END_CLIENT_TICK.register(helper::tick);
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
