@@ -2,6 +2,7 @@ package xyz.agartha.helper.neoforge;
 
 import java.nio.file.Path;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -42,7 +43,10 @@ public final class AgarthaNeoForge implements Loader {
 		modBus.addListener(RegisterKeyMappingsEvent.class, event -> event.register(helper.menuKey));
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> helper.tick(Minecraft.getInstance()));
 		NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class, event -> {
-			if (event.getScreen() instanceof TitleScreen screen) event.addListener(helper.joinButton(screen));
+			if (!(event.getScreen() instanceof TitleScreen screen)) return;
+			event.addListener(helper.joinButton(screen));
+			Button mods = helper.modsButton(screen);
+			if (mods != null) event.addListener(mods);
 		});
 	}
 
