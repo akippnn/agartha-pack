@@ -38,6 +38,8 @@ import org.slf4j.LoggerFactory;
 public final class Helper {
 	private static final Logger LOGGER = LoggerFactory.getLogger("agartha");
 	private static final int BUTTON_GAP = 4;
+	private static final int TIP_TICKS = 8 * 20;
+	private static final int TIP_REFRESH_TICKS = 40;
 	private static final String DEFAULT_ADDRESS = "agartha-mc";
 	private static final int GATE_PORT = 25567;
 	private static final SystemToast.SystemToastId NOTICE_TOAST = new SystemToast.SystemToastId(8000L);
@@ -48,7 +50,8 @@ public final class Helper {
 	private final PlayerList playerList = new PlayerList();
 	private boolean helloSent;
 	private boolean started;
-	private boolean guidePending;
+	private boolean welcomePending;
+	private int tipTicks;
 	private KeyMapping pendingKey;
 
 	public Helper(Loader loader) {
@@ -60,11 +63,12 @@ public final class Helper {
 		if (!started) {
 			started = true;
 			tuneSoundOnce();
-			guidePending = !guideWasRead();
+			welcomePending = !wasWelcomed();
 		}
-		if (guidePending && client.gui.screen() instanceof TitleScreen title) {
-			guidePending = false;
-			client.gui.setScreen(new GuideScreen(this, title, true));
+		if (welcomePending && client.gui.screen() instanceof TitleScreen title) {
+			welcomePending = false;
+			welcomed();
+			client.gui.setScreen(new WelcomeScreen(this, title));
 		}
 		boolean pressed = false;
 		while (menuKey.consumeClick()) pressed = true;
@@ -79,12 +83,26 @@ public final class Helper {
 			hello.addProperty("version", loader.version());
 			hello.addProperty("paid", paidAccount());
 			loader.send(new Wire(Wire.HELLO, hello.toString()));
+			tipTicks = TIP_TICKS;
+		}
+		if (tipTicks > 0 && client.gui.screen() == null) {
+			if (tipTicks % TIP_REFRESH_TICKS == 0) client.gui.hud.setOverlayMessage(menuTip(), false);
+			tipTicks--;
 		}
 		if (pendingKey != null && client.gui.screen() == null) {
 			Keys.press(pendingKey);
 			pendingKey = null;
 		}
-		if (pressed) client.gui.setScreen(new MenuScreen(this));
+		if (pressed) {
+			tipTicks = 0;
+			client.gui.setScreen(new MenuScreen(this));
+		}
+	}
+
+	/** Shown above the hotbar for a moment after joining the Agartha server. */
+	private Component menuTip() {
+		return Component.literal(menuKey.isUnbound() ? "Type /menu for emotes, skins, music and more"
+			: "Press " + menuKey.getTranslatedKeyMessage().getString() + " for emotes, skins, music and more");
 	}
 
 	/** Closes the current screen and then acts as if the player pressed this key, to open another mod's screen. */
@@ -150,7 +168,7 @@ public final class Helper {
 		return join;
 	}
 
-	private void join(Screen parent) {
+	void join(Screen parent) {
 		Minecraft.getInstance().gui.setScreen(new LinkScreen(this, parent, links()));
 	}
 
@@ -188,20 +206,20 @@ public final class Helper {
 		}
 	}
 
-	private boolean guideWasRead() {
+	private boolean wasWelcomed() {
 		try {
-			return settings().has("guideRead");
+			return settings().has("welcomed") || settings().has("guideRead");
 		} catch (IOException | RuntimeException e) {
 			LOGGER.warn("Could not read agartha.json", e);
 			return true;
 		}
 	}
 
-	/** Remembers that the player finished the {@link GuideScreen}, so it is not required again. */
-	void guideRead() {
+	/** Remembers that the {@link WelcomeScreen} was shown, so that it appears only once. */
+	private void welcomed() {
 		try {
 			JsonObject settings = settings();
-			settings.addProperty("guideRead", true);
+			settings.addProperty("welcomed", true);
 			save(settings);
 		} catch (IOException | RuntimeException e) {
 			LOGGER.warn("Could not save agartha.json", e);

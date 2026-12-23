@@ -15,28 +15,17 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
-/**
- * The pack's keys, as the player has them set, and a few tips. When it is required, it can only be closed
- * {@value #WAIT_SECONDS} seconds after the player has scrolled to the end.
- */
+/** The pack's keys, as the player has them set, and a few tips. */
 final class GuideScreen extends BoxScreen {
-	private static final int WAIT_SECONDS = 5;
-	private static final int TICKS_PER_SECOND = 20;
 	private static final int TEXT = 0xFFC8D4DA;
 
 	private record Line(FormattedCharSequence text, int color, String key, int keyColor, int height) {}
 
-	private final boolean required;
-	private int ticksLeft;
-	private boolean reachedEnd;
 	private double scroll;
 	private Guide guide;
-	private Button done;
 
-	GuideScreen(Helper helper, Screen parent, boolean required) {
-		super(helper, parent, required ? "Welcome to Agartha" : "Keys and tips");
-		this.required = required;
-		ticksLeft = required ? WAIT_SECONDS * TICKS_PER_SECOND : 0;
+	GuideScreen(Helper helper, Screen parent) {
+		super(helper, parent, "Keys and tips");
 	}
 
 	@Override
@@ -44,35 +33,14 @@ final class GuideScreen extends BoxScreen {
 		place(340, 230);
 		guide = addRenderableWidget(new Guide(left + PADDING, top + 26, boxWidth - 2 * PADDING, boxHeight - 60));
 		guide.setScrollAmount(scroll);
-		done = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> finish())
+		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
 			.bounds(left + PADDING, top + boxHeight - 28, boxWidth - 2 * PADDING, 20).build());
 		setInitialFocus(guide);
-		refresh();
 	}
 
 	@Override
 	public void tick() {
 		scroll = guide.scrollAmount();
-		if (scroll >= guide.maxScrollAmount() - 1) reachedEnd = true;
-		if (reachedEnd && ticksLeft > 0) ticksLeft--;
-		refresh();
-	}
-
-	private void refresh() {
-		done.active = ticksLeft == 0;
-		done.setMessage(ticksLeft == 0 ? required ? CommonComponents.GUI_CONTINUE : CommonComponents.GUI_DONE
-			: Component.literal(reachedEnd ? "Continue in " + (ticksLeft + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND : "Scroll down to continue"));
-	}
-
-	private void finish() {
-		if (ticksLeft > 0) return;
-		if (required) helper.guideRead();
-		onClose();
-	}
-
-	@Override
-	public boolean shouldCloseOnEsc() {
-		return !required;
 	}
 
 	private final class Guide extends AbstractScrollArea {

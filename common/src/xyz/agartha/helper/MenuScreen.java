@@ -42,7 +42,7 @@ final class MenuScreen extends BoxScreen {
 
 		int third = (boxWidth - 2 * PADDING - 2 * GAP) / 3;
 		int y = top + boxHeight - 24;
-		addRenderableWidget(Button.builder(Component.literal("Keys and tips"), button -> open(new GuideScreen(helper, this, false)))
+		addRenderableWidget(Button.builder(Component.literal("Keys and tips"), button -> open(new GuideScreen(helper, this)))
 			.bounds(left + PADDING, y, third, 18).build());
 		addRenderableWidget(Button.builder(Component.literal("Change keys"), button -> changeKeys())
 			.bounds(left + PADDING + third + GAP, y, third, 18).build());
