@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -25,6 +26,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.scores.DisplaySlot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -43,6 +45,7 @@ public final class Helper {
 	public final KeyMapping menuKey = new KeyMapping("key.agartha.menu", InputConstants.KEY_J, KeyMapping.Category.MULTIPLAYER);
 	private static final int MAX_ROUTES = 4;
 	private final Loader loader;
+	private final PlayerList playerList = new PlayerList();
 	private boolean helloSent;
 	private boolean started;
 	private boolean guidePending;
@@ -93,6 +96,18 @@ public final class Helper {
 	/** Accounts from Mojang have random (version 4) ids; offline ones are derived from the name. */
 	boolean paidAccount() {
 		return Minecraft.getInstance().getUser().getProfileId().version() == 4;
+	}
+
+	/**
+	 * Draws the Agartha player list if its key is held on the Agartha server. Returns false if the game should draw its
+	 * own list instead, which also happens when that list has scores to show.
+	 */
+	public boolean playerList(GuiGraphicsExtractor graphics) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.getConnection() == null || client.player == null || !client.options.keyPlayerList.isDown() || !loader.serverListens()) return false;
+		if (client.getConnection().scoreboard().getDisplayObjective(DisplaySlot.LIST) != null) return false;
+		playerList.extract(graphics);
+		return true;
 	}
 
 	/** Handles a panel, notice or route list. Malformed messages are logged and ignored. */
