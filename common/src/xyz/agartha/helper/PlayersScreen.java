@@ -22,6 +22,10 @@ final class PlayersScreen extends BoxScreen {
 			.sorted(Comparator.comparing(player -> player.getProfile().name(), String.CASE_INSENSITIVE_ORDER)).toList();
 	}
 
+	static int pingColor(int ping) {
+		return ping < 100 ? 0xFF7CE38B : ping < 200 ? 0xFFFFC04D : 0xFFFF6B6B;
+	}
+
 	@Override
 	protected void init() {
 		place(240, 60 + Math.max(1, players().size()) * ROW);
@@ -39,7 +43,7 @@ final class PlayersScreen extends BoxScreen {
 			graphics.text(font, player.getProfile().name(), left + PADDING + 18, y + 2, 0xFFFFFFFF);
 			int ping = player.getLatency();
 			String text = ping + " ms";
-			graphics.text(font, text, left + boxWidth - PADDING - font.width(text), y + 2, ping < 100 ? 0xFF7CE38B : ping < 200 ? 0xFFFFC04D : 0xFFFF6B6B);
+			graphics.text(font, text, left + boxWidth - PADDING - font.width(text), y + 2, pingColor(ping));
 			y += ROW;
 		}
 	}
