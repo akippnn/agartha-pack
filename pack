@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Manages the Agartha pack.
+
+  ./pack list                       mods in the pack
+  ./pack search WORDS               find mods on Modrinth
+  ./pack add SLUG [--why TEXT]      add a mod and everything it needs
+  ./pack remove SLUG
+  ./pack update                     move every mod to its newest version
+  ./pack release 1.1.0              set the pack version
+  ./pack build                      compile and write dist/public
+  ./pack test [HOST:PORT]           build, then open the game with those files
+
+SLUG is the last part of a mod's Modrinth address. Mods marked "friendsOnly" have a licence that does not clearly
+allow sharing copies: they are left out of dist/public, and dist/friends is written with them included. Mods marked "separate" refuse to
+run inside another jar and are copied next to Agartha.jar.
+"""
+import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request, zipfile
+
+ROOT = pathlib.Path(__file__).resolve().parent
+CACHE, DIST, PACK = ROOT / "build" / "mods", ROOT / "dist", ROOT / "pack.json"
+# Licences that clearly allow sharing copies. Mods under any other licence go in the friends build only.
+OPEN = re.compile(r"^(MIT|Apache-2\.0|BSD-|ISC|MPL-2\.0|L?GPL-|AGPL-|CC0-1\.0|Unlicense|Zlib)")
+API = "https://api.modrinth.com/v2/"
+EPOCH = (2026, 1, 1, 0, 0, 0)  # fixed timestamps make the build reproducible
+
+
+def fetch(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "agartha-pack-build"})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        return response.read()
+
+
+def api(path):
+    return json.loads(fetch(API + path))
+
+
+def load():
+    return json.loads(PACK.read_text())
+
+
+def save(pack):
+    PACK.write_text(json.dumps(pack, indent=2) + "\n")
+
+
+def newest(slug, minecraft):
+    """Returns the newest Fabric version for this Minecraft release, or else for the same drop (26.4 for 26.4.1)."""
+    versions = [v for v in api(f"project/{slug}/version") if "fabric" in v["loaders"]]
+    for wanted in (minecraft, minecraft.rsplit(".", 1)[0]):
+        for version in versions:
+            if wanted in version["game_versions"]:
+                if wanted != minecraft:
+                    print(f"note: {slug} lists {wanted}, not {minecraft}; test it")
+                return version
+    sys.exit(f"{slug} has no Fabric version for {minecraft}")
+
+
+def download(mod):
+    version = api("version/" + mod["version"])
+    project = api("project/" + version["project_id"])
+    if project["slug"] != mod["slug"]:
+        sys.exit(f"{mod['version']} belongs to {project['slug']}, not {mod['slug']}")
+    file = next((f for f in version["files"] if f["primary"]), version["files"][0])
+    name = file["filename"]
+    if not re.fullmatch(r"[A-Za-z0-9._+-]+\.jar", name):
+        sys.exit(f"unexpected file name: {name!r}")
+    path = CACHE / name
+    if not path.exists():
+        path.write_bytes(fetch(file["url"]))
+    if hashlib.sha512(path.read_bytes()).hexdigest() != file["hashes"]["sha512"]:
+        path.unlink()
+        sys.exit(f"checksum mismatch: {name}")
+    return path, project, version
+
+
+def add(archive, name, data, method=zipfile.ZIP_DEFLATED):
+    info = zipfile.ZipInfo(name, EPOCH)
+    info.compress_type = method
+    info.external_attr = 0o644 << 16
+    archive.writestr(info, data)
+
+
+def build(dist, release, mods):
+    dist.mkdir(parents=True)
+    helper = ROOT / f"helper/build/libs/agartha-helper-{release}.jar"
+    credits = ["# Included mods", "", "All mods are the authors' original, unmodified files.", "",
+               "| Mod | Version | Licence | Source | Why |", "|---|---|---|---|---|"]
+    for mod, _, project, version in mods:
+        credits.append(f"| [{project['title']}](https://modrinth.com/mod/{project['slug']}) | {version['version_number']} "
+                       f"| {project['license']['id']} | {project['source_url']} | {mod['why']} |")
+    credits = "\n".join(credits) + "\n"
+    nested = [path for mod, path, _, _ in mods if not mod.get("separate")]
+
+    with zipfile.ZipFile(helper) as source, zipfile.ZipFile(dist / "Agartha.jar", "w") as out:
+        for item in source.infolist():
+            if item.is_dir():
+                continue
+            data = source.read(item)
+            if item.filename == "fabric.mod.json":
+                meta = json.loads(data)
+                meta["jars"] = [{"file": f"META-INF/jars/{p.name}"} for p in nested]
+                data = json.dumps(meta, indent=2)
+            add(out, item.filename, data)
+        for path in nested:
+            add(out, f"META-INF/jars/{path.name}", path.read_bytes(), zipfile.ZIP_STORED)
+        add(out, "CREDITS.md", credits)
+
+    with zipfile.ZipFile(dist / "Agartha-mods.zip", "w") as out:
+        for path in [helper] + [path for _, path, _, _ in mods]:
+            add(out, f"mods/{path.name}", path.read_bytes(), zipfile.ZIP_STORED)
+        add(out, "CREDITS.md", credits)
+
+    for mod, path, _, _ in mods:
+        if mod.get("separate"):
+            shutil.copy(path, dist / path.name)
+    shutil.copy(ROOT / f"plugin/build/libs/AgarthaPack-{release}.jar", dist / "AgarthaPack-plugin.jar")
+    (dist / "CREDITS.md").write_text(credits)
+    sums = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(dist.iterdir()) if p.suffix in (".jar", ".zip")]
+    (dist / "SHA256SUMS").write_text("\n".join(sums) + "\n")
+    print(dist.name, *sums, sep="\n")
+
+
+def gradle(*args):
+    env = dict(os.environ)
+    homebrew = "/opt/homebrew/opt/openjdk@25"
+    if os.path.isdir(homebrew):
+        env["JAVA_HOME"] = homebrew
+    subprocess.run([ROOT / "gradlew", "--no-daemon", "-q", *args], cwd=ROOT, env=env, check=True)
+
+
+def command_list(_):
+    for mod in load()["mods"]:
+        flags = " ".join(f for f in ("friendsOnly", "separate") if mod.get(f))
+        print(f"{mod['slug']:28} {mod['why']}{'  [' + flags + ']' if flags else ''}")
+
+
+def command_search(args):
+    minecraft = load()["minecraft"]
+    facets = json.dumps([["project_type:mod"], ["categories:fabric"], [f"versions:{minecraft}", f"versions:{minecraft.rsplit('.', 1)[0]}"]])
+    query = urllib.parse.urlencode({"query": " ".join(args.words), "facets": facets, "limit": 12})
+    for hit in api("search?" + query)["hits"]:
+        print(f"{hit['slug']:32} {hit['license']:24} {hit['description'][:90]}")
+
+
+def command_add(args):
+    pack = load()
+    have = {mod["slug"] for mod in pack["mods"]}
+    queue = [(args.slug, args.why)]
+    added = []
+    while queue:
+        slug, why = queue.pop(0)
+        project = api("project/" + slug)
+        slug = project["slug"]
+        if slug in have:
+            continue
+        version = newest(slug, pack["minecraft"])
+        mod = {"slug": slug, "version": version["id"], "why": why or project["description"].split(". ")[0][:80]}
+        if not OPEN.match(project["license"]["id"]):
+            mod["friendsOnly"] = True
+            print(f"note: {slug} has licence {project['license']['id']}; friends build only")
+        pack["mods"].append(mod)
+        have.add(slug)
+        added.append(mod)
+        print(f"added {slug} {version['version_number']}")
+        for dependency in version["dependencies"]:
+            if dependency["dependency_type"] == "required" and dependency["project_id"]:
+                queue.append((dependency["project_id"], f"Needed by {project['title']}"))
+            if dependency["dependency_type"] == "incompatible" and dependency["project_id"]:
+                other = api("project/" + dependency["project_id"])["slug"]
+                if other in have:
+                    print(f"warning: {slug} says it conflicts with {other}")
+    # A mod is only shareable if everything it needs is shareable too.
+    if added and any(mod.get("friendsOnly") for mod in added):
+        added[0]["friendsOnly"] = True
+    save(pack)
+
+
+def command_remove(args):
+    pack = load()
+    keep = [mod for mod in pack["mods"] if mod["slug"] != args.slug]
+    if len(keep) == len(pack["mods"]):
+        sys.exit(f"{args.slug} is not in the pack")
+    pack["mods"] = keep
+    save(pack)
+    print(f"removed {args.slug}; remove mods that only it needed as well")
+
+
+def command_update(_):
+    pack = load()
+    for mod in pack["mods"]:
+        version = newest(mod["slug"], pack["minecraft"])
+        if version["id"] != mod["version"]:
+            mod["version"] = version["id"]
+            print(f"{mod['slug']} -> {version['version_number']}")
+    save(pack)
+
+
+def command_release(args):
+    if not re.fullmatch(r"\d+(\.\d+){1,3}", args.version):
+        sys.exit("use numbers, like 1.1.0")
+    path = ROOT / "gradle.properties"
+    path.write_text(re.sub(r"^version=.*$", f"version={args.version}", path.read_text(), flags=re.M))
+    print(f"pack version {args.version}; after sharing it, set latest-version in plugins/AgarthaPack/config.yml")
+
+
+def command_build(_):
+    gradle(":helper:build", ":plugin:build")
+    release = re.search(r"^version=(.+)$", (ROOT / "gradle.properties").read_text(), re.M)[1].strip()
+    CACHE.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(DIST, ignore_errors=True)
+    mods = [(mod, *download(mod)) for mod in load()["mods"]]
+    shared = [m for m in mods if not m[0].get("friendsOnly")]
+    build(DIST / "public", release, shared)
+    if len(shared) < len(mods):
+        build(DIST / "friends", release, mods)
+
+
+def command_test(args):
+    command_build(args)
+    gradle(":helper:packClient", *([f"-Pjoin={args.server}"] if args.server else []))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("list", "update", "build"):
+        commands.add_parser(name)
+    commands.add_parser("search").add_argument("words", nargs="+")
+    adding = commands.add_parser("add")
+    adding.add_argument("slug", type=str.lower)
+    adding.add_argument("--why")
+    commands.add_parser("remove").add_argument("slug")
+    commands.add_parser("release").add_argument("version")
+    commands.add_parser("test").add_argument("server", nargs="?")
+    args = parser.parse_args()
+    try:
+        globals()["command_" + args.command](args)
+    except urllib.error.HTTPError as error:
+        sys.exit(f"Modrinth answered {error.code} for {error.url}")
+    except subprocess.CalledProcessError:
+        sys.exit("the build failed; see the messages above")
+
+
+main()

@@ -1,0 +1,111 @@
+{
+  "minecraft": "26.4.1",
+  "mods": [
+    {
+      "slug": "fabric-api",
+      "version": "PBs6hru1",
+      "why": "Needed by the other mods"
+    },
+    {
+      "slug": "emotecraft",
+      "version": "T9OIqPwN",
+      "why": "Emotes"
+    },
+    {
+      "slug": "player-animation-library",
+      "version": "akwsPdPB",
+      "why": "Needed by Emotecraft",
+      "separate": true
+    },
+    {
+      "slug": "bendable-cuboids",
+      "version": "GtmiJt0O",
+      "why": "Smoother bends in emotes"
+    },
+    {
+      "slug": "plasmo-voice",
+      "version": "bh1YIAbU",
+      "why": "Voice chat and music discs"
+    },
+    {
+      "slug": "pv-addon-soundphysics",
+      "version": "kmyhU2jp",
+      "why": "Echoes and muffling for voices"
+    },
+    {
+      "slug": "sound-physics-remastered",
+      "version": "7Btn3DqG",
+      "why": "Echoes and muffling for sounds"
+    },
+    {
+      "slug": "imageframeclient",
+      "version": "W54HYLRx",
+      "why": "Sharp ImageFrame pictures"
+    },
+    {
+      "slug": "chat-heads",
+      "version": "m4bPmUZV",
+      "why": "Player faces in chat"
+    },
+    {
+      "slug": "customskinloader",
+      "version": "MIqTJrm5",
+      "why": "Custom skins"
+    },
+    {
+      "slug": "fallingleaves",
+      "version": "mIFsev2F",
+      "why": "Falling leaves"
+    },
+    {
+      "slug": "visuality",
+      "version": "uSsqGbKU",
+      "why": "Extra particles"
+    },
+    {
+      "slug": "particle-rain",
+      "version": "No8SC7HR",
+      "why": "Better weather"
+    },
+    {
+      "slug": "immediatelyfast",
+      "version": "VMPIPJjH",
+      "why": "Faster rendering"
+    },
+    {
+      "slug": "ferrite-core",
+      "version": "d5ddUdiB",
+      "why": "Less memory use"
+    },
+    {
+      "slug": "lithium",
+      "version": "8yeb3Imo",
+      "why": "Faster game logic"
+    },
+    {
+      "slug": "modmenu",
+      "version": "YGfRZrvk",
+      "why": "Mod list and settings"
+    },
+    {
+      "slug": "placeholder-api",
+      "version": "JQNA7QrS",
+      "why": "Needed by Mod Menu"
+    },
+    {
+      "slug": "cloth-config",
+      "version": "FFM7lJli",
+      "why": "Settings screens"
+    },
+    {
+      "slug": "first-person-model",
+      "version": "o2xi624I",
+      "why": "See your own body"
+    },
+    {
+      "slug": "custom-player-models",
+      "version": "xJjSbwkN",
+      "why": "Custom player models"
+    }
+  ]
+}

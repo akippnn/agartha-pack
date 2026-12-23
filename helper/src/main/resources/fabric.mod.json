@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "agartha",
+	"version": "${version}",
+	"name": "Agartha",
+	"description": "Helper for the Agartha server: pack version check, server menus and notices.",
+	"authors": ["akippnn"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": { "client": ["xyz.agartha.helper.AgarthaClient"] },
+	"depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4.1", "java": ">=25", "fabric-api": "*" }
+}

@@ -1,0 +1,16 @@
+name: AgarthaPack
+version: '${version}'
+main: xyz.agartha.pack.AgarthaPack
+api-version: '26.4'
+description: Checks the Agartha pack version and sends menus and notices to the helper mod.
+commands:
+  menu:
+    description: Opens the server menu.
+    usage: /menu
+  pack:
+    description: Manages the Agartha pack requirement.
+    permission: agarthapack.admin
+    usage: /pack <status|require on|require off|reload|notice text|open player panel>
+permissions:
+  agarthapack.admin:
+    default: op

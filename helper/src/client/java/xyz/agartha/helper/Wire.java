@@ -1,0 +1,43 @@
+package xyz.agartha.helper;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.nio.charset.StandardCharsets;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+
+/** A UTF-8 JSON message on one of the {@code agartha:*} channels shared with the server plugin. */
+public record Wire(Type<Wire> type, String json) implements CustomPacketPayload {
+	/** Client to server: pack version, sent once after joining. */
+	public static final Type<Wire> HELLO = channel("hello");
+	/** Client to server: a button the player clicked on a server panel. */
+	public static final Type<Wire> CLICK = channel("click");
+	/** Server to client: opens a panel. */
+	public static final Type<Wire> PANEL = channel("panel");
+	/** Server to client: shows a short notice in the corner. */
+	public static final Type<Wire> NOTICE = channel("notice");
+
+	private static final int MAX_BYTES = 30_000;
+
+	private static Type<Wire> channel(String name) {
+		return new Type<>(Identifier.fromNamespaceAndPath("agartha", name));
+	}
+
+	static StreamCodec<FriendlyByteBuf, Wire> codec(Type<Wire> type) {
+		return StreamCodec.of(
+			(buf, wire) -> buf.writeBytes(wire.json.getBytes(StandardCharsets.UTF_8)),
+			buf -> {
+				int size = buf.readableBytes();
+				if (size > MAX_BYTES) throw new IllegalArgumentException("Agartha message too large: " + size);
+				byte[] bytes = new byte[size];
+				buf.readBytes(bytes);
+				return new Wire(type, new String(bytes, StandardCharsets.UTF_8));
+			});
+	}
+
+	JsonObject parse() {
+		return JsonParser.parseString(json).getAsJsonObject();
+	}
+}

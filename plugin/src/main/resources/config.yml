@@ -1,0 +1,48 @@
+# Players must have the Agartha pack to stay on the server. Also: /pack require on|off
+require: false
+# Seconds a player has to report the pack after joining.
+grace-seconds: 15
+# Older packs count as missing.
+minimum-version: '1.0.0'
+# Players with an older pack see an update notice.
+latest-version: '1.0.0'
+release-url: 'https://github.com/akippnn/agartha-pack/releases/latest'
+
+# Panels for /menu and /pack open. Each button has a label and exactly one of:
+#   panel (opens another panel), command (runs as the player, with only their own permissions),
+#   or link (https only, asks the player first).
+# Placeholders: {player} {online} {tps} {ping} {version} {latest}
+panels:
+  main:
+    title: Agartha
+    text: 'Welcome, {player}! Online: {online}. Your ping: {ping} ms.'
+    buttons:
+      - { label: Emotes, panel: emotes }
+      - { label: Voice chat, panel: voice }
+      - { label: Music discs, panel: music }
+      - { label: Pictures, panel: pictures }
+      - { label: Server status, panel: status }
+      - { label: Get the pack, link: 'https://github.com/akippnn/agartha-pack/releases/latest' }
+  emotes:
+    title: Emotes
+    text: 'Press B to open the emote wheel. In its settings you can put your favourites on the wheel.'
+    buttons: &back
+      - { label: Back, panel: main }
+  voice:
+    title: Voice chat
+    text: 'Press V to open the voice settings: choose your microphone, push-to-talk and volume. Tailscale must be on.'
+    buttons: *back
+  music:
+    title: Music discs
+    text: 'Hold any music disc and type /disc burn, a link, then a name. Play it in a jukebox. /disc search looks up songs, and /disc erase turns it back into a normal disc.'
+    buttons: *back
+  pictures:
+    title: Pictures
+    text: 'Type /imageframe create, a name, an image link, then a width and height in maps. You need that many empty maps.'
+    buttons: *back
+  status:
+    title: Server status
+    text: 'TPS: {tps} (20 is perfect). Online: {online}. Your ping: {ping} ms. Your pack: {version}, latest: {latest}.'
+    buttons:
+      - { label: Refresh, panel: status }
+      - { label: Back, panel: main }
