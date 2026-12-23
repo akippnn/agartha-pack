@@ -1,0 +1,50 @@
+name: update
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Look for newer mods
+        run: ./pack update > changes.txt
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat changes.txt
+          if git diff --quiet pack.json; then exit 0; fi
+          {
+            echo "Newer versions on Modrinth:"
+            echo
+            echo '```'
+            cat changes.txt
+            echo '```'
+            echo
+            echo "GitHub does not build pull requests from workflows by itself. Close and reopen this one to start the build,"
+            echo 'and try the result with `./pack test` before a release.'
+          } > body.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c update-mods
+          git commit -m "chore(pack): update mods" pack.json
+          # The branch only ever holds this one commit on top of main, so an older update is replaced.
+          git push --force origin update-mods
+          if [ -n "$(gh pr list --head update-mods --state open --json number --jq '.[].number')" ]; then
+            gh pr edit update-mods --body-file body.md
+          else
+            gh pr create --base main --head update-mods --title "Update mods" --body-file body.md
+          fi
