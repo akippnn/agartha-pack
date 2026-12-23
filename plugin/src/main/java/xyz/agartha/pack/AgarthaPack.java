@@ -86,16 +86,16 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		prompted.add(player.getUniqueId());
 	}
 
-	/** Names the files this player needs. The game reports its mod loader, so a mix-up between loaders can be pointed out. */
+	/** Names the file this player needs. The game reports its mod loader, so a mix-up between loaders can be pointed out. */
 	private static String missingHelp(Player player) {
 		String brand = String.valueOf(player.getClientBrandName()).toLowerCase(Locale.ROOT);
 		boolean neoForge = brand.contains("neoforge");
 		if (!neoForge && !brand.contains("fabric")) {
-			return "Install Fabric or NeoForge first. Then put the Agartha file for that loader (Agartha-Fabric or Agartha-NeoForge) and the PlayerAnimationLib file in your mods folder.";
+			return "Install Fabric or NeoForge first. Then put the Agartha file for that loader (Agartha-Fabric or Agartha-NeoForge) in your mods folder. The game downloads the other mods when you start it.";
 		}
 		String mine = neoForge ? "NeoForge" : "Fabric";
 		String other = neoForge ? "Fabric" : "NeoForge";
-		return "You are using " + mine + ", so you need the Agartha-" + mine + " file and the PlayerAnimationLib file in your mods folder. If you downloaded Agartha-"
+		return "You are using " + mine + ", so you need the Agartha-" + mine + " file in your mods folder. The game downloads the other mods when you start it. If you downloaded Agartha-"
 			+ other + ", that one is for " + other + ". Just swap it for the " + mine + " one.";
 	}
 
