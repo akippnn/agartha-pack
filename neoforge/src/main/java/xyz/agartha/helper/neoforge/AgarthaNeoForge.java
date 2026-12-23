@@ -26,9 +26,11 @@ import xyz.agartha.helper.Wire;
 @Mod(value = "agartha", dist = Dist.CLIENT)
 public final class AgarthaNeoForge implements Loader {
 	private final String version;
+	private final Path file;
 
 	public AgarthaNeoForge(IEventBus modBus, ModContainer container) {
 		version = container.getModInfo().getVersion().toString();
+		file = container.getModInfo().getOwningFile().getFile().getFilePath();
 		Helper helper = new Helper(this);
 		// Optional, because the server is Paper and does not take part in NeoForge's channel negotiation.
 		modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1").optional()
@@ -47,12 +49,23 @@ public final class AgarthaNeoForge implements Loader {
 			event.addListener(helper.joinButton(screen));
 			Button mods = helper.modsButton(screen);
 			if (mods != null) event.addListener(mods);
+			event.addListener(helper.updateButton(screen));
 		});
 	}
 
 	@Override
 	public String version() {
 		return version;
+	}
+
+	@Override
+	public String name() {
+		return "neoforge";
+	}
+
+	@Override
+	public Path file() {
+		return file;
 	}
 
 	@Override
