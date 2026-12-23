@@ -3,109 +3,143 @@
   "mods": [
     {
       "slug": "fabric-api",
-      "version": "PBs6hru1",
-      "why": "Needed by the other mods"
+      "why": "Needed by the other mods",
+      "fabric": "PBs6hru1"
     },
     {
       "slug": "emotecraft",
-      "version": "T9OIqPwN",
-      "why": "Emotes"
+      "why": "Emotes",
+      "fabric": "T9OIqPwN",
+      "neoforge": "T9OIqPwN"
     },
     {
       "slug": "player-animation-library",
-      "version": "akwsPdPB",
       "why": "Needed by Emotecraft",
-      "separate": true
+      "fabric": "akwsPdPB",
+      "separate": true,
+      "neoforge": "akwsPdPB"
     },
     {
       "slug": "bendable-cuboids",
-      "version": "GtmiJt0O",
-      "why": "Smoother bends in emotes"
+      "why": "Smoother bends in emotes",
+      "fabric": "GtmiJt0O",
+      "neoforge": "GtmiJt0O"
     },
     {
       "slug": "plasmo-voice",
-      "version": "bh1YIAbU",
-      "why": "Voice chat and music discs"
+      "why": "Voice chat and music discs",
+      "fabric": "bh1YIAbU",
+      "neoforge": "gAcnXXPN"
     },
     {
       "slug": "pv-addon-soundphysics",
-      "version": "kmyhU2jp",
-      "why": "Echoes and muffling for voices"
+      "why": "Echoes and muffling for voices",
+      "fabric": "kmyhU2jp",
+      "neoforge": "kmyhU2jp"
     },
     {
       "slug": "sound-physics-remastered",
-      "version": "7Btn3DqG",
-      "why": "Echoes and muffling for sounds"
+      "why": "Echoes and muffling for sounds",
+      "fabric": "7Btn3DqG",
+      "neoforge": "XFq40QNM"
     },
     {
       "slug": "imageframeclient",
-      "version": "W54HYLRx",
-      "why": "Sharp ImageFrame pictures"
+      "why": "Sharp ImageFrame pictures",
+      "fabric": "W54HYLRx"
     },
     {
       "slug": "chat-heads",
-      "version": "m4bPmUZV",
-      "why": "Player faces in chat"
-    },
-    {
-      "slug": "customskinloader",
-      "version": "MIqTJrm5",
-      "why": "Custom skins"
+      "why": "Player faces in chat",
+      "fabric": "m4bPmUZV",
+      "neoforge": "3udipUbk"
     },
     {
       "slug": "fallingleaves",
-      "version": "mIFsev2F",
-      "why": "Falling leaves"
+      "why": "Falling leaves",
+      "fabric": "mIFsev2F"
     },
     {
       "slug": "visuality",
-      "version": "uSsqGbKU",
-      "why": "Extra particles"
+      "why": "Extra particles",
+      "fabric": "uSsqGbKU"
     },
     {
       "slug": "particle-rain",
-      "version": "No8SC7HR",
-      "why": "Better weather"
+      "why": "Better weather",
+      "fabric": "No8SC7HR",
+      "neoforge": "LbrnU69P"
     },
     {
       "slug": "immediatelyfast",
-      "version": "VMPIPJjH",
-      "why": "Faster rendering"
+      "why": "Faster rendering",
+      "fabric": "VMPIPJjH",
+      "neoforge": "owL1mAkO"
     },
     {
       "slug": "ferrite-core",
-      "version": "d5ddUdiB",
-      "why": "Less memory use"
+      "why": "Less memory use",
+      "fabric": "d5ddUdiB",
+      "neoforge": "LtVvw4uS"
     },
     {
       "slug": "lithium",
-      "version": "8yeb3Imo",
-      "why": "Faster game logic"
+      "why": "Faster game logic",
+      "fabric": "8yeb3Imo",
+      "neoforge": "pdf2OfgE"
     },
     {
       "slug": "modmenu",
-      "version": "YGfRZrvk",
-      "why": "Mod list and settings"
+      "why": "Mod list and settings",
+      "fabric": "YGfRZrvk"
     },
     {
       "slug": "placeholder-api",
-      "version": "JQNA7QrS",
-      "why": "Needed by Mod Menu"
+      "why": "Needed by Mod Menu",
+      "fabric": "JQNA7QrS"
     },
     {
       "slug": "cloth-config",
-      "version": "FFM7lJli",
-      "why": "Settings screens"
+      "why": "Settings screens",
+      "fabric": "FFM7lJli",
+      "neoforge": "6W1CjOUZ"
     },
     {
       "slug": "first-person-model",
-      "version": "o2xi624I",
-      "why": "See your own body"
+      "why": "See your own body",
+      "fabric": "o2xi624I",
+      "neoforge": "Us9d1l5Y"
     },
     {
       "slug": "custom-player-models",
-      "version": "xJjSbwkN",
-      "why": "Custom player models"
+      "why": "Custom player models",
+      "fabric": "xJjSbwkN",
+      "neoforge": "ad9O6z5s"
+    },
+    {
+      "slug": "visuality-forge",
+      "why": "Extra particles",
+      "neoforge": "1fbJi8Ke"
+    },
+    {
+      "slug": "falling-leaves-plus",
+      "why": "Falling leaves",
+      "neoforge": "QtTRBple"
+    },
+    {
+      "slug": "forge-config-api-port",
+      "why": "Needed by Falling Leaves Plus",
+      "neoforge": "aNtqkTsL"
+    },
+    {
+      "slug": "puzzles-lib",
+      "why": "Needed by Falling Leaves Plus",
+      "neoforge": "AdU3yiZD"
+    },
+    {
+      "slug": "midnightlib",
+      "why": "Needed by ImageFrame Client",
+      "neoforge": "rcbT5Dbg"
     }
   ]
 }

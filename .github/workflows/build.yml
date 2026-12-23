@@ -41,10 +41,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            echo "Download **Agartha.jar** and **PlayerAnimationLibMerged-….jar** and put both in your \`mods\` folder. You need Fabric Loader for Minecraft 26.4.1."
+            echo "Put two files in your \`mods\` folder: the Agartha file for your mod loader, and **PlayerAnimationLibMerged-….jar**."
             echo
-            echo "Agartha-mods.zip has every mod as a separate file, for people who want to leave some out. AgarthaPack-plugin.jar is only for the server."
+            echo "- Fabric: **Agartha-Fabric.jar**"
+            echo "- NeoForge: **Agartha-NeoForge.jar**"
             echo
+            echo "Remove any older Agartha file first. The -mods.zip files have every mod as a separate file, for people who want to leave some out. AgarthaPack-plugin.jar is only for the server."
+            echo
+            if [ -f RELEASE_NOTES.md ]; then cat RELEASE_NOTES.md; echo; fi
             echo '```'
             cat dist/public/SHA256SUMS
             echo '```'

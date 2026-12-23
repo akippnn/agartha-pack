@@ -3,10 +3,18 @@ package xyz.agartha.pack;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.papermc.paper.dialog.Dialog;
+import io.papermc.paper.registry.data.dialog.ActionButton;
+import io.papermc.paper.registry.data.dialog.DialogBase;
+import io.papermc.paper.registry.data.dialog.action.DialogAction;
+import io.papermc.paper.registry.data.dialog.body.DialogBody;
+import io.papermc.paper.registry.data.dialog.type.DialogType;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.Component;
@@ -32,10 +40,13 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 	private static final String CLICK = "agartha:click";
 	private static final String PANEL = "agartha:panel";
 	private static final String NOTICE = "agartha:notice";
-	private static final int MISSING_NOTICE_SECONDS = 4;
+	private static final int MISSING_NOTICE_SECONDS = 5;
 	private static final long CLICK_INTERVAL_NANOS = 200_000_000L;
 
 	private final Map<UUID, String> versions = new ConcurrentHashMap<>();
+	/** Players whose game says it uses a paid account. Self-reported, so only use it for cosmetic choices. */
+	private final Set<UUID> paid = ConcurrentHashMap.newKeySet();
+	private final Set<UUID> prompted = ConcurrentHashMap.newKeySet();
 	private final Map<UUID, Long> lastClick = new ConcurrentHashMap<>();
 
 	@Override
@@ -57,15 +68,41 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 	/** Tells everyone that a player joined without the pack, and tells that player how to get it. */
 	private void announceMissing(Player player, int secondsLeft) {
 		if (!player.isOnline() || versions.containsKey(player.getUniqueId())) return;
+		getLogger().info(player.getName() + " has no pack, client: " + player.getClientBrandName());
 		Bukkit.broadcast(Component.text(player.getName() + " joined without the Agartha pack. ", NamedTextColor.YELLOW).append(link()));
-		if (getConfig().getBoolean("require")) {
-			player.sendMessage(Component.text("You need the pack to play here. You will be disconnected in " + secondsLeft + " seconds.", NamedTextColor.RED));
+		if (!getConfig().getBoolean("require")) return;
+		Component help = Component.text(missingHelp(player), NamedTextColor.WHITE);
+		player.sendMessage(help.appendSpace().append(link()));
+		ActionButton download = ActionButton.builder(Component.text("Get the pack"))
+			.action(DialogAction.staticAction(ClickEvent.openUrl(getConfig().getString("release-url", "")))).build();
+		player.showDialog(Dialog.create(factory -> factory.empty()
+			.base(DialogBase.builder(Component.text("You need the Agartha pack", NamedTextColor.AQUA))
+				.canCloseWithEscape(false).pause(false).afterAction(DialogBase.DialogAfterAction.NONE)
+				.body(List.of(DialogBody.plainMessage(help),
+					DialogBody.plainMessage(Component.text("You will be disconnected in " + secondsLeft + " seconds.", NamedTextColor.GRAY))))
+				.build())
+			.type(DialogType.multiAction(List.of(download)).build())));
+		prompted.add(player.getUniqueId());
+	}
+
+	/** Names the files this player needs. The game reports its mod loader, so a mix-up between loaders can be pointed out. */
+	private static String missingHelp(Player player) {
+		String brand = String.valueOf(player.getClientBrandName()).toLowerCase(Locale.ROOT);
+		boolean neoForge = brand.contains("neoforge");
+		if (!neoForge && !brand.contains("fabric")) {
+			return "Install Fabric or NeoForge first. Then put the Agartha file for that loader (Agartha-Fabric.jar or Agartha-NeoForge.jar) and the PlayerAnimationLib file in your mods folder.";
 		}
+		String mine = neoForge ? "NeoForge" : "Fabric";
+		String other = neoForge ? "Fabric" : "NeoForge";
+		return "You are using " + mine + ", so you need Agartha-" + mine + ".jar and the PlayerAnimationLib file in your mods folder. If you downloaded Agartha-"
+			+ other + ".jar, that one is for " + other + ". Just swap it for the " + mine + " one.";
 	}
 
 	@EventHandler
 	public void onQuit(PlayerQuitEvent event) {
 		versions.remove(event.getPlayer().getUniqueId());
+		prompted.remove(event.getPlayer().getUniqueId());
+		paid.remove(event.getPlayer().getUniqueId());
 		lastClick.remove(event.getPlayer().getUniqueId());
 	}
 
@@ -74,17 +111,19 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		if (message.length > 512) return;
 		try {
 			JsonObject json = JsonParser.parseString(new String(message, StandardCharsets.UTF_8)).getAsJsonObject();
-			if (channel.equals(HELLO)) hello(player, json.get("version").getAsString());
+			if (channel.equals(HELLO)) hello(player, json.get("version").getAsString(), json.has("paid") && json.get("paid").getAsBoolean());
 			else if (channel.equals(CLICK)) click(player, json.get("panel").getAsString(), json.get("button").getAsString());
 		} catch (RuntimeException e) {
 			getLogger().warning("Ignored a malformed " + channel + " message from " + player.getName());
 		}
 	}
 
-	private void hello(Player player, String version) {
+	private void hello(Player player, String version, boolean paidAccount) {
 		if (!version.matches("[0-9]{1,4}(\\.[0-9]{1,4}){1,3}")) return;
 		if (versions.putIfAbsent(player.getUniqueId(), version) != null) return;
+		if (paidAccount) paid.add(player.getUniqueId());
 		getLogger().info(player.getName() + " has pack " + version);
+		if (prompted.remove(player.getUniqueId())) player.closeDialog();
 		String latest = getConfig().getString("latest-version", "0.0");
 		if (compare(version, latest) < 0 && !tooOld(version)) {
 			getServer().getScheduler().runTaskLater(this, () -> {
@@ -100,6 +139,7 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		String version = versions.get(player.getUniqueId());
 		if (version != null && !tooOld(version)) return;
 		player.kick(Component.text(version == null ? "This server needs the Agartha pack." : "Your Agartha pack is too old (" + version + ").", NamedTextColor.AQUA)
+			.append(Component.text(version == null ? "\n\n" + missingHelp(player) : "", NamedTextColor.WHITE))
 			.append(Component.text("\n\nDownload it here:\n" + getConfig().getString("release-url"), NamedTextColor.WHITE)));
 	}
 
@@ -147,8 +187,10 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		JsonArray buttons = new JsonArray();
 		int index = 0;
 		for (Map<?, ?> entry : getConfig().getMapList(path + ".buttons")) {
+			String buttonId = Integer.toString(index++);
+			if (entry.get("paid") instanceof Boolean wanted && wanted != paid.contains(player.getUniqueId())) continue;
 			JsonObject button = new JsonObject();
-			button.addProperty("id", Integer.toString(index++));
+			button.addProperty("id", buttonId);
 			button.addProperty("label", String.valueOf(entry.get("label")));
 			if (entry.get("link") instanceof String link) button.addProperty("link", link);
 			buttons.add(button);

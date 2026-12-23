@@ -1,0 +1,17 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "MIT"
+
+[[mods]]
+modId = "agartha"
+version = "${version}"
+displayName = "Agartha"
+authors = "akippnn"
+description = "Helper for the Agartha server: pack version check, server menus and notices."
+
+[[dependencies.agartha]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4.1,26.5)"
+ordering = "NONE"
+side = "CLIENT"

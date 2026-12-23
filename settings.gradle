@@ -6,4 +6,4 @@ pluginManagement {
 	}
 }
 rootProject.name = 'agartha-pack'
-include 'helper', 'plugin'
+include 'fabric', 'neoforge', 'imageframe-neoforge', 'plugin'

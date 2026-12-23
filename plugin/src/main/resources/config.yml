@@ -1,7 +1,7 @@
 # Players must have the Agartha pack to stay on the server. Also: /pack require on|off
 require: false
 # Seconds a player has to report the pack after joining.
-grace-seconds: 15
+grace-seconds: 30
 # Older packs count as missing.
 minimum-version: '1.0.0'
 # Players with an older pack see an update notice.
@@ -10,7 +10,8 @@ release-url: 'https://github.com/akippnn/agartha-pack/releases/latest'
 
 # Panels for /menu and /pack open. Each button has a label and exactly one of:
 #   panel (opens another panel), command (runs as the player, with only their own permissions),
-#   or link (https only, asks the player first).
+#   or link (https only, asks the player first). Add paid: true or false to show a button only to players
+#   with or without a paid Minecraft account, as reported by their game.
 # Placeholders: {player} {online} {tps} {ping} {version} {latest}
 panels:
   main:
@@ -18,6 +19,7 @@ panels:
     text: 'Welcome, {player}! Online: {online}. Your ping: {ping} ms.'
     buttons:
       - { label: Emotes, panel: emotes }
+      - { label: Skins, panel: skins }
       - { label: Voice chat, panel: voice }
       - { label: Music discs, panel: music }
       - { label: Pictures, panel: pictures }
@@ -27,6 +29,14 @@ panels:
     title: Emotes
     text: 'Press B to open the emote wheel. In its settings you can put your favourites on the wheel.'
     buttons: &back
+      - { label: Back, panel: main }
+  skins:
+    title: Skins
+    text: 'Pick a skin from the list, or type /skin set and a player name to copy theirs. Everyone sees your choice.'
+    buttons:
+      - { label: Pick a skin, command: skins }
+      - { label: Use my original skin, command: skin clear, paid: true }
+      - { label: Reset my skin, command: skin clear, paid: false }
       - { label: Back, panel: main }
   voice:
     title: Voice chat

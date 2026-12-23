@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "GPL-3.0-only"
+
+[[mods]]
+modId = "imageframeclient"
+version = "${version}"
+displayName = "ImageFrame Client (Agartha port)"
+authors = "LOOHP, NeoForge port by akippnn"
+description = "Shows ImageFrame pictures in full colour and resolution. Unofficial NeoForge port."
+
+[[mixins]]
+config = "imageframeclient.mixins.json"
+
+[[dependencies.imageframeclient]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4.1,26.5)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.imageframeclient]]
+modId = "midnightlib"
+type = "required"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "CLIENT"

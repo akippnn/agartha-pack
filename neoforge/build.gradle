@@ -1,0 +1,23 @@
+// Minecraft 26 ships readable names, so the NeoForge version compiles against the plain game that Loom
+// already downloads, plus NeoForge's own API jars. That avoids a second multi-gigabyte toolchain.
+plugins { id 'net.fabricmc.fabric-loom' version "${loom_version}" }
+base { archivesName = 'agartha-helper-neoforge' }
+repositories { maven { name = 'NeoForged'; url = 'https://maven.neoforged.net/releases' } }
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	compileOnly("net.neoforged:neoforge:${project.neoforge_version}:universal") { transitive = false }
+	compileOnly("net.neoforged.fancymodloader:loader:${project.fml_version}") { transitive = false }
+	compileOnly("net.neoforged:bus:${project.bus_version}") { transitive = false }
+	compileOnly("net.neoforged:mergetool:2.0.7:api") { transitive = false }
+	compileOnly("org.apache.maven:maven-artifact:3.9.9") { transitive = false }
+	compileOnly("net.fabricmc:fabric-loader:${project.loader_version}") { transitive = false }
+}
+sourceSets.main {
+	java.srcDir '../common/src'
+	resources.srcDir '../common/resources'
+}
+processResources {
+	inputs.property 'version', project.version
+	filesMatching('META-INF/neoforge.mods.toml') { expand 'version': project.version }
+}
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
