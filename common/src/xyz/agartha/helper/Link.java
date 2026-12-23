@@ -118,7 +118,7 @@ final class Link {
 		}
 	}
 
-	/** Decides twice a second whether another route should carry the game, and keeps the others open. */
+	/** Decides whether another route should carry the game, and keeps the others open. */
 	private synchronized void watch() {
 		long now = System.nanoTime();
 		for (Route route : routes) {

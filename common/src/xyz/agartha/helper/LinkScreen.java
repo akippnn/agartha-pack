@@ -87,7 +87,7 @@ final class LinkScreen extends BoxScreen {
 
 	private boolean isOver(Route route) {
 		Path path = opened.get(route);
-		return failed.containsKey(route) || path != null && !path.isOpen();
+		return failed.containsKey(route) || path != null && (!path.isOpen() || path.rtt() < 0 && path.age() > OPEN_TIMEOUT_MS);
 	}
 
 	private void join(Route first) {

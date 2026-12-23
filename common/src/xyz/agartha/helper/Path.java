@@ -101,7 +101,7 @@ final class Path implements Closeable {
 		return (int) Math.round(rtt);
 	}
 
-	/** Milliseconds since the gate last answered a ping. */
+	/** Milliseconds since something last arrived. */
 	long silence() {
 		return (System.nanoTime() - answered) / 1_000_000;
 	}
@@ -166,11 +166,12 @@ final class Path implements Closeable {
 		try {
 			while (true) {
 				int type = in.readUnsignedByte();
+				// While much is loading, the answer to a ping waits behind it. Whatever arrives shows that the route works.
+				answered = System.nanoTime();
 				switch (type) {
 					case PONG -> {
 						double took = (System.nanoTime() - in.readLong()) / 1e6;
 						rtt = rtt < 0 ? took : rtt + (took - rtt) / 4;
-						answered = System.nanoTime();
 					}
 					case DATA -> {
 						int size = in.readInt();
