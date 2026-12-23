@@ -10,65 +10,74 @@
       "slug": "emotecraft",
       "why": "Emotes",
       "fabric": "T9OIqPwN",
-      "neoforge": "T9OIqPwN"
+      "neoforge": "T9OIqPwN",
+      "group": "Emotes and skins"
     },
     {
       "slug": "player-animation-library",
       "why": "Needed by Emotecraft",
       "fabric": "akwsPdPB",
-      "separate": true,
       "neoforge": "akwsPdPB"
     },
     {
       "slug": "bendable-cuboids",
       "why": "Smoother bends in emotes",
       "fabric": "GtmiJt0O",
-      "neoforge": "GtmiJt0O"
+      "neoforge": "GtmiJt0O",
+      "group": "Emotes and skins"
     },
     {
       "slug": "plasmo-voice",
       "why": "Voice chat and music discs",
       "fabric": "bh1YIAbU",
-      "neoforge": "gAcnXXPN"
+      "neoforge": "gAcnXXPN",
+      "group": "Voice and sound"
     },
     {
       "slug": "pv-addon-soundphysics",
       "why": "Echoes and muffling for voices",
       "fabric": "kmyhU2jp",
-      "neoforge": "kmyhU2jp"
+      "neoforge": "kmyhU2jp",
+      "group": "Voice and sound"
     },
     {
       "slug": "sound-physics-remastered",
       "why": "Echoes and muffling for sounds",
       "fabric": "7Btn3DqG",
-      "neoforge": "XFq40QNM"
+      "neoforge": "XFq40QNM",
+      "group": "Voice and sound"
     },
     {
       "slug": "imageframeclient",
       "why": "Sharp ImageFrame pictures",
-      "fabric": "W54HYLRx"
+      "fabric": "W54HYLRx",
+      "group": "Inventory and menus"
     },
     {
       "slug": "chat-heads",
       "why": "Player faces in chat",
       "fabric": "m4bPmUZV",
-      "neoforge": "3udipUbk"
+      "neoforge": "3udipUbk",
+      "group": "Inventory and menus"
     },
     {
       "slug": "fallingleaves",
       "why": "Falling leaves",
-      "fabric": "mIFsev2F"
+      "fabric": "mIFsev2F",
+      "group": "World effects"
     },
     {
       "slug": "visuality",
       "why": "Extra particles",
-      "fabric": "uSsqGbKU"
+      "fabric": "uSsqGbKU",
+      "group": "World effects"
     },
     {
       "slug": "particle-rain",
       "why": "Better weather",
       "fabric": "No8SC7HR",
-      "neoforge": "LbrnU69P"
+      "neoforge": "LbrnU69P",
+      "group": "World effects"
     },
     {
       "slug": "immediatelyfast",
@@ -82,24 +91,28 @@
           "new": "[26.4,26.5)",
           "why": "allows Minecraft 26.4.1, as the Fabric file already does"
         }
-      }
+      },
+      "group": "Speed"
     },
     {
       "slug": "ferrite-core",
       "why": "Less memory use",
       "fabric": "d5ddUdiB",
-      "neoforge": "LtVvw4uS"
+      "neoforge": "LtVvw4uS",
+      "group": "Speed"
     },
     {
       "slug": "lithium",
       "why": "Faster game logic",
       "fabric": "8yeb3Imo",
-      "neoforge": "pdf2OfgE"
+      "neoforge": "pdf2OfgE",
+      "group": "Speed"
     },
     {
       "slug": "modmenu",
       "why": "Mod list and settings",
-      "fabric": "YGfRZrvk"
+      "fabric": "YGfRZrvk",
+      "group": "Inventory and menus"
     },
     {
       "slug": "placeholder-api",
@@ -116,18 +129,21 @@
       "slug": "first-person-model",
       "why": "See your own body",
       "fabric": "o2xi624I",
-      "neoforge": "Us9d1l5Y"
+      "neoforge": "Us9d1l5Y",
+      "group": "Emotes and skins"
     },
     {
       "slug": "custom-player-models",
       "why": "Custom player models",
       "fabric": "xJjSbwkN",
-      "neoforge": "ad9O6z5s"
+      "neoforge": "ad9O6z5s",
+      "group": "Emotes and skins"
     },
     {
       "slug": "falling-leaves-plus",
       "why": "Falling leaves",
-      "neoforge": "QtTRBple"
+      "neoforge": "QtTRBple",
+      "group": "World effects"
     },
     {
       "slug": "forge-config-api-port",
@@ -148,25 +164,29 @@
       "slug": "clientsort",
       "why": "Inventory and chest sorting",
       "fabric": "XNG9jjKL",
-      "neoforge": "R35Jq5H3"
+      "neoforge": "R35Jq5H3",
+      "group": "Inventory and menus"
     },
     {
       "slug": "mouse-tweaks",
       "why": "Drag and scroll items in inventories",
       "fabric": "pzdze2tj",
-      "neoforge": "s17Qw4xN"
+      "neoforge": "s17Qw4xN",
+      "group": "Inventory and menus"
     },
     {
       "slug": "shulkerboxtooltip",
       "why": "See what is in a shulker box",
       "fabric": "KdyofmCJ",
-      "neoforge": "G95RLgdC"
+      "neoforge": "G95RLgdC",
+      "group": "Inventory and menus"
     },
     {
       "slug": "enchantment-descriptions",
       "why": "Explains enchantments",
       "fabric": "lrcEeONR",
-      "neoforge": "sEpqAnb8"
+      "neoforge": "sEpqAnb8",
+      "group": "Inventory and menus"
     },
     {
       "slug": "prickle",
@@ -178,7 +198,8 @@
       "slug": "controlling",
       "why": "Search in the key binds",
       "fabric": "JlOaVcRt",
-      "neoforge": "nNDMYWAk"
+      "neoforge": "nNDMYWAk",
+      "group": "Inventory and menus"
     },
     {
       "slug": "searchables",
@@ -190,31 +211,74 @@
       "slug": "dynamic-fps",
       "why": "Saves power while the game is in the background",
       "fabric": "OmooUgIq",
-      "neoforge": "LuOkin3t"
+      "neoforge": "LuOkin3t",
+      "group": "Speed"
     },
     {
       "slug": "badoptimizations",
       "why": "Faster game in small ways",
       "fabric": "Yvs8Kmgr",
-      "neoforge": "Yvs8Kmgr"
+      "neoforge": "Yvs8Kmgr",
+      "group": "Speed"
     },
     {
       "slug": "cull-leaves",
       "why": "Faster leaves",
       "fabric": "lEzy1tST",
-      "neoforge": "UQaPPiWo"
+      "neoforge": "UQaPPiWo",
+      "group": "Speed"
     },
     {
       "slug": "fast-ip-ping",
       "why": "Faster server list",
       "fabric": "fTWRbnZz",
-      "neoforge": "fTWRbnZz"
+      "neoforge": "fTWRbnZz",
+      "group": "Speed"
     },
     {
       "slug": "boat-item-view",
       "why": "See your items while rowing",
       "fabric": "7eqGnyQf",
-      "neoforge": "s3EGSVDy"
+      "neoforge": "s3EGSVDy",
+      "group": "Animations"
+    },
+    {
+      "slug": "smooth-gui",
+      "why": "Menus open smoothly",
+      "fabric": "k7gLLim8",
+      "neoforge": "tvRfiqXC",
+      "group": "Animations"
+    },
+    {
+      "slug": "entity-model-features",
+      "why": "Lets resource packs like Fresh Animations animate mobs",
+      "fabric": "FkjrJvB8",
+      "neoforge": "ePPXd1Hz",
+      "group": "Animations"
+    },
+    {
+      "slug": "entitytexturefeatures",
+      "why": "Needed by [EMF] Entity Model Features",
+      "fabric": "LHoVj4ck",
+      "neoforge": "mTBGQx52"
+    },
+    {
+      "slug": "fwa",
+      "why": "Doors, chests and levers move smoothly",
+      "fabric": "zKqoUt4T",
+      "group": "Animations"
+    },
+    {
+      "slug": "immersive-hotbar",
+      "why": "Animated hotbar",
+      "fabric": "6xRS38QU",
+      "group": "Animations"
+    },
+    {
+      "slug": "yacl",
+      "why": "Needed by Immersive Hotbar",
+      "fabric": "f3Fh91cl",
+      "neoforge": "RtfTksv4"
     }
   ]
 }
