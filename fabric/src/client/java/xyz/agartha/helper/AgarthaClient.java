@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
 
 /** Connects the shared {@link Helper} to Fabric. */
@@ -43,7 +44,10 @@ public final class AgarthaClient implements ClientModInitializer, Loader {
 		KeyMappingHelper.registerKeyMapping(helper.menuKey);
 		ClientTickEvents.END_CLIENT_TICK.register(helper::tick);
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-			if (screen instanceof TitleScreen) Screens.getWidgets(screen).add(helper.joinButton(screen));
+			if (!(screen instanceof TitleScreen)) return;
+			Screens.getWidgets(screen).add(helper.joinButton(screen));
+			Button mods = helper.modsButton(screen);
+			if (mods != null) Screens.getWidgets(screen).add(mods);
 		});
 	}
 
