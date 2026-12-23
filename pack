@@ -10,18 +10,21 @@
   ./pack build                      compile and write dist/public, and the files for launchers and the server to dist/public-extras
   ./pack test [HOST:PORT]           build, then open the game with the Fabric files
 
-SLUG is the last part of a mod's Modrinth address. Mods marked "friendsOnly" have a licence that does not clearly
-allow sharing copies: they are left out of dist/public, and dist/friends is written with them included. Players can
-switch off mods that have a "group" in the game; the others are libraries, which follow the mods that need them.
+SLUG is the last part of a mod's Modrinth address. The helper mod downloads the mods from the addresses in
+agartha-LOADER.json. Mods marked "download": "modrinth" have a licence that does not clearly allow sharing copies: they
+are only in that list, never in a file we publish. A mod marked "nested" is part of the helper mod. Players can switch
+off mods that have a "group" in the game; the others are libraries, which follow the mods that need them.
 """
-import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request, zipfile
+import argparse, hashlib, io, json, os, pathlib, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CACHE, DIST, PACK = ROOT / "build" / "mods", ROOT / "dist", ROOT / "pack.json"
-# Licences that clearly allow sharing copies. Mods under any other licence go in the friends build only.
 LOADERS = {"fabric": "Fabric", "neoforge": "NeoForge"}
+# Licences that clearly allow sharing copies. Players download mods under any other licence from Modrinth.
 OPEN = re.compile(r"^(MIT|Apache-2\.0|BSD-|ISC|MPL-2\.0|L?GPL-|AGPL-|CC0-1\.0|Unlicense|Zlib)")
 API = "https://api.modrinth.com/v2/"
+CDN = "https://cdn.modrinth.com/"
+RELEASES = "https://github.com/akippnn/agartha-pack/releases/download/"
 EPOCH = (2026, 1, 1, 0, 0, 0)  # fixed timestamps make the build reproducible
 
 
@@ -108,20 +111,45 @@ def shown(path):
     return path.name if path.name.lower().startswith("agartha") else "Agartha-" + path.name
 
 
-def with_list(helper, target, loader, mods):
-    """Copies the helper mod and adds agartha-mods.json, which its Mods screen shows: what each file is and needs."""
-    by_id = {project["id"]: shown(path) for _, path, project, _ in mods if "id" in project}
-    by_slug = {project["slug"]: shown(path) for _, path, project, _ in mods}
-    entries = []
+def modrinth_file(path, version):
+    """Modrinth's entry for this file, or None if it was built or patched here."""
+    return next((f for f in version.get("files", []) if f["filename"] == path.name), None)
+
+
+def entry(id, name, path, url, title, why, group=None, needs=(), download=None):
+    return {"id": id, "name": name, "title": title, "why": why, "group": group, "needs": sorted(needs), "size": path.stat().st_size,
+            "sha512": hashlib.sha512(path.read_bytes()).hexdigest(), "url": url, **({"download": download} if download else {})}
+
+
+def entries(release, mods):
+    """The mods as the helper mod reads them: what each file is and needs, and where to download it."""
+    slugs = {project["id"]: project["slug"] for _, _, project, _ in mods if "id" in project}
+    known = {project["slug"] for _, _, project, _ in mods}
+    result = []
     for mod, path, project, version in mods:
-        needs = {by_id[d["project_id"]] for d in version.get("dependencies", []) if d["dependency_type"] == "required" and d["project_id"] in by_id}
-        needs |= {by_slug[slug] for slug in mod.get("needs", []) if slug in by_slug}
-        entries.append({"file": shown(path), "title": project["title"], "why": mod["why"], "group": mod.get("group"), "needs": sorted(needs)})
+        needs = {slugs[d["project_id"]] for d in version.get("dependencies", []) if d["dependency_type"] == "required" and d["project_id"] in slugs}
+        needs |= known.intersection(mod.get("needs", []))
+        file = modrinth_file(path, version)
+        url = file["url"] if file else f"{RELEASES}files-{release}/{urllib.parse.quote(shown(path))}"
+        if file and not url.startswith(CDN):
+            sys.exit(f"{mod['slug']} is not on Modrinth's own server: {url}")
+        result.append(entry(project["slug"], shown(path), path, url, project["title"], mod["why"], mod.get("group"), needs, mod.get("download")))
+    return result
+
+
+def write_helper(helper, target, files, nested):
+    """Copies the helper mod, adds the list of mods, and puts the nested mods inside, so that it starts alone."""
     with zipfile.ZipFile(helper) as source, zipfile.ZipFile(target, "w") as out:
         for item in source.infolist():
-            if not item.is_dir():
-                add(out, item.filename, source.read(item))
-        add(out, "agartha-mods.json", json.dumps({"helper": target.name, "mods": entries}, indent=1))
+            if item.is_dir():
+                continue
+            data = source.read(item)
+            if nested and item.filename == "fabric.mod.json":
+                data = json.dumps({**json.loads(data), "jars": [{"file": f"META-INF/jars/{path.name}"} for path in nested]}, indent=2)
+            add(out, item.filename, data)
+        for path in nested:
+            add(out, f"META-INF/jars/{path.name}", path.read_bytes(), zipfile.ZIP_STORED)
+        add(out, "agartha-mods.json", files)
 
 
 def profile(target, title, loader, release, helper, mods):
@@ -129,8 +157,8 @@ def profile(target, title, loader, release, helper, mods):
     pack, properties = load(), dict(re.findall(r"^(\w+)=(.+)$", (ROOT / "gradle.properties").read_text(), re.M))
     files, own = [], [helper]
     for mod, path, _, version in mods:
-        file = next((f for f in version.get("files", []) if f["filename"] == path.name), None)
-        if not file:  # built or patched here, so Modrinth does not have it
+        file = modrinth_file(path, version)
+        if not file:
             own.append(path)
             continue
         files.append({"path": f"mods/{shown(path)}", "hashes": {k: file["hashes"][k] for k in ("sha1", "sha512")},
@@ -154,6 +182,9 @@ With a mods folder
 4. Copy ALL files from the "mods" folder of this download into it.
 5. Start the game with {title}. To switch mods off, click "Agartha mods" on the title screen.
 
+You only need this download if the game can't download the mods by itself. Otherwise the file
+Agartha-{title}-{release}.jar from the main release is enough.
+
 With Prism Launcher or the Modrinth App
 Import the file in the folder "launcher". It installs the game, {title} and all mods by itself.
 """
@@ -166,8 +197,8 @@ def credit_note(mod, loader):
 
 
 def build(dist, release, mods):
-    """Writes one archive for each loader to dist, with all a player needs, and everything as single files to the folder
-    beside it. mods maps each loader to its list of (entry, path, project, version)."""
+    """Writes the helper mod and the list of mods for each loader to dist, and everything else to the folder beside it.
+    mods maps each loader to its list of (entry, path, project, version)."""
     extras = dist.with_name(dist.name + "-extras")
     for folder in (dist, extras):
         folder.mkdir(parents=True)
@@ -178,10 +209,21 @@ def build(dist, release, mods):
         folder = ROOT / "build" / "pack" / loader
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
-        helper = folder / f"Agartha-helper-{release}.jar"
-        with_list(helpers[loader], helper, loader, mods[loader])
-        for _, path, _, _ in mods[loader]:
+        nested = [path for mod, path, _, _ in mods[loader] if mod.get("nested")]
+        single = [m for m in mods[loader] if not m[0].get("nested")]
+        copied = [m for m in single if not m[0].get("download")]
+        pack = {"version": release, "minecraft": load()["minecraft"], "files": entries(release, single)}
+        helper = folder / f"Agartha-{title}-{release}.jar"
+        write_helper(helpers[loader], helper, json.dumps(pack, indent=1), nested)
+        shutil.copy(helper, dist)
+        # The helper is only in the published list, because the list inside it can't have its own checksum.
+        pack["files"].insert(0, entry("agartha", helper.name, helper, f"{RELEASES}v{release}/{helper.name}", "Agartha", "Menu, joining and updates"))
+        (dist / f"agartha-{loader}.json").write_text(json.dumps(pack, indent=1) + "\n")
+        for _, path, _, _ in single:
             shutil.copy(path, folder / shown(path))
+        for _, path, _, version in copied:
+            if not modrinth_file(path, version):
+                shutil.copy(path, extras / shown(path))
         credits = [f"# Mods in the {title} pack", "", "Unless marked as modified, these are the authors' original files.", "",
                    "| Mod | Version | Licence | Source | Why |", "|---|---|---|---|---|"]
         for mod, _, project, version in mods[loader]:
@@ -190,20 +232,42 @@ def build(dist, release, mods):
         credits = "\n".join(credits) + "\n"
         all_credits.append(credits)
         launcher = extras / f"Agartha-{title}-{release}.mrpack"
-        profile(launcher, title, loader, release, helper, mods[loader])
-        with zipfile.ZipFile(dist / f"Agartha-{title}-{release}.zip", "w") as out:
+        profile(launcher, title, loader, release, helper, single)
+        with zipfile.ZipFile(extras / f"Agartha-{title}-{release}.zip", "w") as out:
             guide = INSTALL.format(release=release, title=title, minecraft=load()["minecraft"], site=SITES[loader])
             add(out, "HOW TO INSTALL.txt", guide.replace("\n", "\r\n"))
-            for path in sorted(folder.iterdir()):
-                add(out, f"mods/{path.name}", path.read_bytes(), zipfile.ZIP_STORED)
+            add(out, f"mods/{helper.name}", helper.read_bytes(), zipfile.ZIP_STORED)
+            for _, path, _, _ in copied:
+                add(out, f"mods/{shown(path)}", path.read_bytes(), zipfile.ZIP_STORED)
             add(out, f"launcher/{launcher.name}", launcher.read_bytes(), zipfile.ZIP_STORED)
             add(out, "CREDITS.md", credits)
     shutil.copy(ROOT / f"plugin/build/libs/AgarthaPack-{release}.jar", extras / f"AgarthaPack-plugin-{release}.jar")
     (extras / "CREDITS.md").write_text("\n".join(all_credits))
-    for folder, name in ((dist, "SHA256SUMS-archives"), (extras, "SHA256SUMS")):
-        sums = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(folder.iterdir()) if p.suffix in (".jar", ".zip", ".mrpack")]
+    for folder, name in ((dist, "SHA256SUMS-main"), (extras, "SHA256SUMS")):
+        sums = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(folder.iterdir()) if p.suffix in (".jar", ".json", ".zip", ".mrpack")]
         (extras / name).write_text("\n".join(sums) + "\n")
         print(folder.name, *sums, sep="\n")
+
+
+def contents(name, data):
+    """Yields the name and data of a file and, if it is an archive, of everything in it."""
+    yield name, data
+    if zipfile.is_zipfile(io.BytesIO(data)):
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            for item in archive.infolist():
+                yield from contents(f"{name} > {item.filename}", archive.read(item))
+
+
+def check_licences(folder, mods):
+    """Stops the build if a mod that may only be downloaded from Modrinth is anywhere in the folder."""
+    banned = {hashlib.sha512(path.read_bytes()).hexdigest(): mod["slug"] for l in LOADERS for mod, path, _, _ in mods[l] if mod.get("download")}
+    if not banned:
+        return
+    for file in filter(pathlib.Path.is_file, folder.rglob("*")):
+        for name, data in contents(str(file.relative_to(folder)), file.read_bytes()):
+            slug = banned.get(hashlib.sha512(data).hexdigest())
+            if slug:
+                sys.exit(f"{slug} must not be in our files, but it is in {name}")
 
 
 def gradle(*args):
@@ -216,7 +280,7 @@ def gradle(*args):
 
 def command_list(_):
     for mod in load()["mods"]:
-        flags = [f for f in ("friendsOnly",) if mod.get(f)] + [f"{LOADERS[l]} only" for l in LOADERS if set(LOADERS) & set(mod) == {l}]
+        flags = ["from Modrinth only"] * ("download" in mod) + ["inside the helper mod"] * ("nested" in mod) + [f"{LOADERS[l]} only" for l in LOADERS if set(LOADERS) & set(mod) == {l}]
         flags = ", ".join(flags)
         print(f"{mod['slug']:28} {mod['why']}{'  [' + flags + ']' if flags else ''}")
 
@@ -248,8 +312,8 @@ def command_add(args):
             sys.exit(f"{slug} has no version for {pack['minecraft']}")
         mod = {"slug": slug, "why": why or project["description"].split(". ")[0][:80], **{l: v["id"] for l, v in found.items()}}
         if not OPEN.match(project["license"]["id"]):
-            mod["friendsOnly"] = True
-            print(f"note: {slug} has licence {project['license']['id']}; friends build only")
+            mod["download"] = "modrinth"
+            print(f"note: {slug} has licence {project['license']['id']}; players download it from Modrinth")
         pack["mods"].append(mod)
         have.add(slug)
         added.append(mod)
@@ -262,9 +326,9 @@ def command_add(args):
                 other = api("project/" + dependency["project_id"])["slug"]
                 if other in have:
                     print(f"warning: {slug} says it conflicts with {other}")
-    # A mod is only shareable if everything it needs is shareable too.
-    if added and any(mod.get("friendsOnly") for mod in added):
-        added[0]["friendsOnly"] = True
+    # The backup archive would not start with a mod but without what it needs.
+    if added and any(mod.get("download") for mod in added):
+        added[0]["download"] = "modrinth"
     save(pack)
 
 
@@ -308,9 +372,13 @@ def command_build(_):
                              {"title": "ImageFrame Client", "slug": "imageframeclient", "license": {"id": "GPL-3.0-only"},
                               "source_url": "https://github.com/akippnn/agartha-pack/tree/main/imageframe-neoforge"},
                              {"version_number": release}))
-    build(DIST / "public", release, {l: [m for m in mods[l] if not m[0].get("friendsOnly")] for l in LOADERS})
-    if any(m[0].get("friendsOnly") for l in LOADERS for m in mods[l]):
-        build(DIST / "friends", release, mods)
+    for mod in load()["mods"]:
+        if mod.get("download", "modrinth") != "modrinth":
+            sys.exit(f"{mod['slug']}: \"download\" can only be \"modrinth\"")
+        if mod.get("download") and (mod.get("patch") or mod.get("nested")):
+            sys.exit(f"{mod['slug']} is only for download from Modrinth, so it can't be patched or nested")
+    build(DIST / "public", release, mods)
+    check_licences(DIST, mods)
 
 
 def command_test(args):

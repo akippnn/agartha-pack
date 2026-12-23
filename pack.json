@@ -4,7 +4,8 @@
     {
       "slug": "fabric-api",
       "why": "Needed by the other mods",
-      "fabric": "PBs6hru1"
+      "fabric": "PBs6hru1",
+      "nested": true
     },
     {
       "slug": "emotecraft",
