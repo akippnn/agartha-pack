@@ -665,7 +665,7 @@
       "group": "Animations",
       "fork": {
         "repo": "akippnn/Smooth-Swapping",
-        "tag": "agartha-0.9.11-agartha-26.4.1-r2",
+        "tag": "agartha-0.9.11-agartha-26.4.1-r3",
         "original": "https://modrinth.com/mod/smooth-swapping",
         "title": "Smooth Swapping",
         "licence": "LGPL-3.0",
@@ -674,11 +674,11 @@
       },
       "fabric": {
         "file": "smoothswapping-0.9.11+agartha-26.4.1-fabric.jar",
-        "sha512": "fd28a4c9ac35998c85213e9bea11fa8357b7912f031dc6c6bf69dbee0fb41cb3f2bb3adb5942ba66cae3e60db66ff2375b77eb48c31f5dbf252daac0135a41b5"
+        "sha512": "7b9199e7c59573ab725a5b70e3647d06dffcf0c1e132bbd56a92c64826cb05ab6c2f0759c87a76c2c394fae25a088bc64cd80918115ae9f74a5561bd03e93e97"
       },
       "neoforge": {
         "file": "smoothswapping-0.9.11+agartha-26.4.1-neoforge.jar",
-        "sha512": "4ac12cef9e092dbdf46cfe1a5cf5f0bc88f5b7605213347aa7c50f6cc54eb64507a69c190b79e3dcbf0a623d6b7dddc8ef394beb7dcc3f58c573d792c257c105"
+        "sha512": "4b2b68f3c45bf8f7e447a46574e486e4ba2944dd6a5a5fab4a0127f7fabaecf8b8da418c1d6d694b5af1958ae3d1834a9d7402b6e8d2572cd9491ad166d08735"
       }
     },
     {
