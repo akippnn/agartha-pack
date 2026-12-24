@@ -286,6 +286,7 @@
       "slug": "sodium",
       "why": "Much faster graphics",
       "fabric": "Q5eO2uNw",
+      "neoforge": "dlZOrj9H",
       "download": "modrinth",
       "group": "Speed"
     },
@@ -293,18 +294,21 @@
       "slug": "sodium-extra",
       "why": "More graphics settings",
       "fabric": "tYzJ2H4y",
+      "neoforge": "OBGq7grV",
       "group": "Speed"
     },
     {
       "slug": "reeses-sodium-options",
       "why": "A clearer graphics settings screen",
       "fabric": "Yswi3f0r",
+      "neoforge": "jLDjAA5K",
       "group": "Speed"
     },
     {
       "slug": "entityculling",
       "why": "Skips mobs and chests you can't see",
       "fabric": "kPeEL9g4",
+      "neoforge": "fmToN1Hw",
       "download": "modrinth",
       "group": "Speed"
     },
@@ -312,18 +316,21 @@
       "slug": "moreculling",
       "why": "Skips more faces you can't see",
       "fabric": "cBIRPdu5",
+      "neoforge": "IBUZ2zQs",
       "group": "Speed"
     },
     {
       "slug": "ixeris",
       "why": "Smoother mouse and keyboard input",
       "fabric": "NUWq00pf",
+      "neoforge": "6htde4BI",
       "group": "Speed"
     },
     {
       "slug": "particle-core",
       "why": "Faster particles",
       "fabric": "f2pDMBas",
+      "neoforge": "B5AACOO7",
       "download": "modrinth",
       "group": "Speed"
     },
@@ -336,12 +343,14 @@
       "slug": "fzzy-config",
       "why": "Needed by Particle Core",
       "fabric": "y3gu5Fw4",
+      "neoforge": "JFuqSmSX",
       "download": "modrinth"
     },
     {
       "slug": "rsls",
       "why": "More sounds at once, without stutter",
       "fabric": "Vu2VXiBo",
+      "neoforge": "xralOAgE",
       "group": "Speed"
     },
     {
@@ -354,12 +363,14 @@
       "slug": "iris",
       "why": "Shaders",
       "fabric": "nBF8yX1c",
+      "neoforge": "dTgx1HLS",
       "group": "Shaders and skies"
     },
     {
       "slug": "euphoria-patches",
       "why": "More options for Complementary shaders",
       "fabric": "EvJ02zHJ",
+      "neoforge": "F4NUkycu",
       "group": "Shaders and skies"
     },
     {
@@ -392,12 +403,14 @@
       "slug": "ambientsounds",
       "why": "Sounds of nature for each place",
       "fabric": "KSL0eIGu",
+      "neoforge": "zYVu5nWh",
       "group": "Voice and sound"
     },
     {
       "slug": "creativecore",
       "why": "Needed by AmbientSounds",
-      "fabric": "sNncWsDz"
+      "fabric": "sNncWsDz",
+      "neoforge": "SW7Fpo00"
     },
     {
       "slug": "presence-footsteps",
@@ -410,6 +423,7 @@
       "slug": "sound",
       "why": "New sounds for menus, items and blocks",
       "fabric": "SrUFUAET",
+      "neoforge": "X4ruyxQC",
       "download": "modrinth",
       "group": "Voice and sound"
     },
@@ -417,6 +431,7 @@
       "slug": "mru",
       "why": "Needed by Sounds",
       "fabric": "7F7oXO1E",
+      "neoforge": "nmiCwx8c",
       "download": "modrinth"
     },
     {
@@ -430,6 +445,7 @@
       "slug": "particle-effects",
       "why": "Particles for each potion effect",
       "fabric": "tu66h2VX",
+      "neoforge": "iiuGrGR1",
       "download": "modrinth",
       "group": "World effects"
     },
@@ -437,6 +453,7 @@
       "slug": "particle-interactions",
       "why": "Particles when you place or strip blocks",
       "fabric": "MOvHYSNt",
+      "neoforge": "hIRidybh",
       "download": "modrinth",
       "group": "World effects"
     },
@@ -444,17 +461,20 @@
       "slug": "particular-reforged",
       "why": "Fireflies, waterfalls and other small effects",
       "fabric": "3q1Zqc8e",
+      "neoforge": "aIEIqv1E",
       "group": "World effects"
     },
     {
       "slug": "baguettelib",
       "why": "Needed by Particular \u2728 Reforged",
-      "fabric": "92IBVUV2"
+      "fabric": "92IBVUV2",
+      "neoforge": "6KYyVRCm"
     },
     {
       "slug": "subtle-effects",
       "why": "Many small particles and sounds",
       "fabric": "1TVQjuEK",
+      "neoforge": "Vb9oew7a",
       "download": "modrinth",
       "group": "World effects"
     },
@@ -462,6 +482,7 @@
       "slug": "not-enough-animations",
       "why": "Others see you eat, row and climb",
       "fabric": "I7yBq24r",
+      "neoforge": "72lBRNKg",
       "download": "modrinth",
       "group": "Animations"
     },
@@ -476,13 +497,15 @@
       "slug": "smooth-hover",
       "why": "Buttons and items react to the mouse",
       "fabric": "rpR5tNoY",
+      "neoforge": "hxHrIgf7",
       "download": "modrinth",
       "group": "Animations"
     },
     {
       "slug": "architectury-api",
       "why": "Needed by Smooth Hover",
-      "fabric": "xs4eFplq"
+      "fabric": "xs4eFplq",
+      "neoforge": "ChRVOPQa"
     },
     {
       "slug": "smooth-scroll",
@@ -494,6 +517,7 @@
       "slug": "better-f1-reborn",
       "why": "F1 hides only the HUD",
       "fabric": "bPg0KS3S",
+      "neoforge": "1DskdgRu",
       "group": "Inventory and menus"
     },
     {
@@ -506,110 +530,34 @@
       "slug": "packed-packs",
       "why": "Profiles for resource packs",
       "fabric": "ZZ3BTQw6",
+      "neoforge": "u9Et7XxD",
       "group": "Inventory and menus"
     },
     {
       "slug": "resourcify",
       "why": "Find resource packs in the game",
       "fabric": "YQCd65rx",
+      "neoforge": "6Nr0XVOe",
       "group": "Inventory and menus"
     },
     {
       "slug": "respackopts",
       "why": "Settings of resource packs",
       "fabric": "pNpTE9FV",
+      "neoforge": "pNpTE9FV",
       "group": "Inventory and menus"
     },
     {
       "slug": "libjf",
       "why": "Needed by Respackopts",
-      "fabric": "rqb3oRVK"
-    },
-    {
-      "slug": "fresh-animations",
-      "why": "Mobs move like in the trailers",
-      "fabric": "xfE3qfr5",
-      "download": "modrinth",
-      "group": "Resource packs",
-      "needs": [
-        "entity-model-features"
-      ]
-    },
-    {
-      "slug": "fresh-animations-extensions",
-      "why": "More mobs and details for Fresh Animations",
-      "fabric": "vrCmJytA",
-      "download": "modrinth",
-      "group": "Resource packs",
-      "needs": [
-        "fresh-animations"
-      ]
-    },
-    {
-      "slug": "fresh-skeleton-physics",
-      "why": "Skeletons rattle and fall apart",
-      "fabric": "s2Ib1E7T",
-      "download": "modrinth",
-      "group": "Resource packs",
-      "needs": [
-        "fresh-animations"
-      ]
-    },
-    {
-      "slug": "als-piglins-revamped-x-fresh-animations",
-      "why": "New piglins",
-      "fabric": "Z62GFapP",
-      "download": "modrinth",
-      "group": "Resource packs",
-      "needs": [
-        "fresh-animations"
-      ]
-    },
-    {
-      "slug": "trabens-3d-arrow-models-reborned",
-      "why": "3D arrows",
-      "fabric": "GCge2UKI",
-      "download": "modrinth",
-      "group": "Resource packs",
-      "needs": [
-        "entity-model-features"
-      ]
-    },
-    {
-      "slug": "mace-fusion",
-      "why": "A new mace model",
-      "fabric": "Z3JtFYNf",
-      "download": "modrinth",
-      "group": "Resource packs"
-    },
-    {
-      "slug": "crossattack",
-      "why": "A better attack indicator",
-      "fabric": "3DNBuxyJ",
-      "download": "modrinth",
-      "group": "Resource packs"
-    },
-    {
-      "slug": "particles-updated",
-      "why": "Clearer potion particles",
-      "fabric": "z91iEHa2",
-      "download": "modrinth",
-      "group": "Resource packs",
-      "needs": [
-        "particle-effects"
-      ]
-    },
-    {
-      "slug": "resprited",
-      "why": "Refreshed textures",
-      "fabric": "fVnkBcxY",
-      "download": "modrinth",
-      "group": "Resource packs"
+      "fabric": "rqb3oRVK",
+      "neoforge": "rqb3oRVK"
     },
     {
       "slug": "complementary-reimagined",
       "why": "Shader; choose it in Video Settings",
       "fabric": "fokAwHpM",
+      "neoforge": "fokAwHpM",
       "download": "modrinth",
       "group": "Shaders and skies",
       "needs": [
@@ -620,6 +568,7 @@
       "slug": "asyncparticles",
       "why": "Particles update in the background and draw faster",
       "fabric": "LE9LDwLS",
+      "neoforge": "LE9LDwLS",
       "group": "Speed"
     },
     {
@@ -629,23 +578,315 @@
       "group": "Speed"
     },
     {
-      "slug": "26.3shaderpanorama",
-      "why": "A new title screen background, made with shaders",
-      "fabric": "ydOEA6ON",
-      "download": "modrinth",
-      "group": "Resource packs"
-    },
-    {
       "slug": "cubes-without-borders",
       "why": "Borderless fullscreen window",
       "fabric": "CGyl1P7E",
+      "neoforge": "CGyl1P7E",
       "group": "Inventory and menus"
     },
     {
       "slug": "wakes-reforged",
       "why": "Splashes and wakes when you swim or sail",
       "fabric": "JCjsdxfU",
+      "neoforge": "kPwVNaIq",
       "group": "World effects"
+    },
+    {
+      "slug": "kotlin-lang-forge",
+      "why": "Needed by Fzzy Config",
+      "neoforge": "WHtrygfi"
+    },
+    {
+      "slug": "kotlin-for-forge",
+      "why": "Needed by Resourcify",
+      "neoforge": "XGrr806v"
+    },
+    {
+      "slug": "lambdynamiclights",
+      "why": "Held torches and glowing items light up their surroundings",
+      "fabric": "i3VUuG4o",
+      "neoforge": "i3VUuG4o",
+      "download": "modrinth",
+      "group": "World effects"
+    },
+    {
+      "slug": "tightfire",
+      "why": "Fire sits tight against slabs and fences",
+      "fabric": "Y8GaTG03",
+      "download": "modrinth",
+      "group": "World effects"
+    },
+    {
+      "slug": "i-like-vanilla",
+      "why": "Shaders that keep the vanilla look",
+      "fabric": "lrndU3YJ",
+      "neoforge": "lrndU3YJ",
+      "download": "modrinth",
+      "group": "Shaders and skies",
+      "needs": [
+        "iris"
+      ]
+    },
+    {
+      "slug": "photon-shader",
+      "why": "Shaders with a semi-realistic style",
+      "fabric": "BnGklH5y",
+      "neoforge": "BnGklH5y",
+      "download": "modrinth",
+      "group": "Shaders and skies",
+      "needs": [
+        "iris"
+      ]
+    },
+    {
+      "slug": "brush-and-juice",
+      "why": "Softer, brighter block and item textures",
+      "fabric": "ifftiiBx",
+      "neoforge": "ifftiiBx",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "off": true
+    },
+    {
+      "slug": "resprited",
+      "why": "Refreshed textures",
+      "fabric": "fVnkBcxY",
+      "neoforge": "fVnkBcxY",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "off": true
+    },
+    {
+      "slug": "whimscape",
+      "why": "A crisp pixel art look for blocks and items",
+      "fabric": "hduXAYyD",
+      "neoforge": "hduXAYyD",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "respackopts"
+      ]
+    },
+    {
+      "slug": "colourful-containers-dark-mode-gui",
+      "why": "Dark menus for chests, furnaces and more",
+      "fabric": "7grstCHa",
+      "neoforge": "7grstCHa",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "optigui",
+        "respackopts"
+      ],
+      "off": true
+    },
+    {
+      "slug": "fancy-crops",
+      "why": "Prettier crops and farming",
+      "fabric": "I3d6FlUX",
+      "neoforge": "I3d6FlUX",
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "fresh-animations",
+      "why": "Mobs move like in the trailers",
+      "fabric": "xfE3qfr5",
+      "neoforge": "xfE3qfr5",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "entity-model-features"
+      ]
+    },
+    {
+      "slug": "fresh-animations-extensions",
+      "why": "More mobs and details for Fresh Animations",
+      "fabric": "vrCmJytA",
+      "neoforge": "vrCmJytA",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "fresh-animations"
+      ]
+    },
+    {
+      "slug": "fa-player-extension",
+      "why": "Players move in the style of Fresh Animations",
+      "fabric": "Wj7NeGjP",
+      "neoforge": "Wj7NeGjP",
+      "needs": [
+        "entity-model-features",
+        "entitytexturefeatures"
+      ],
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "als-armor-stands-revamped",
+      "why": "New armor stands",
+      "fabric": "NNFbgODp",
+      "neoforge": "NNFbgODp",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "entity-model-features"
+      ]
+    },
+    {
+      "slug": "als-creepers-revamped",
+      "why": "New creepers",
+      "fabric": "nhyEtMeW",
+      "neoforge": "nhyEtMeW",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "entity-model-features"
+      ]
+    },
+    {
+      "slug": "als-enderman-revamped-x-fresh-animations",
+      "why": "New endermen",
+      "fabric": "2NKPmiD2",
+      "neoforge": "2NKPmiD2",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "fresh-animations"
+      ]
+    },
+    {
+      "slug": "drodis-villagers-fa",
+      "why": "New villagers",
+      "fabric": "w5qu3e8Q",
+      "neoforge": "w5qu3e8Q",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "fresh-animations"
+      ]
+    },
+    {
+      "slug": "als-piglins-revamped-x-fresh-animations",
+      "why": "New piglins",
+      "fabric": "Z62GFapP",
+      "neoforge": "Z62GFapP",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "fresh-animations"
+      ]
+    },
+    {
+      "slug": "drodis-illagers-fresh-animation",
+      "why": "New illagers and witches",
+      "fabric": "afT2DcAE",
+      "neoforge": "afT2DcAE",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "fresh-animations"
+      ]
+    },
+    {
+      "slug": "fresh-skeleton-physics",
+      "why": "Skeletons rattle and fall apart",
+      "fabric": "s2Ib1E7T",
+      "neoforge": "s2Ib1E7T",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "fresh-animations"
+      ]
+    },
+    {
+      "slug": "enhanced-boss-bars",
+      "why": "Better boss bars",
+      "fabric": "ShyA8a0U",
+      "neoforge": "ShyA8a0U",
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "crossattack",
+      "why": "A better attack indicator",
+      "fabric": "3DNBuxyJ",
+      "neoforge": "3DNBuxyJ",
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "particles-updated",
+      "why": "Clearer potion particles",
+      "fabric": "z91iEHa2",
+      "neoforge": "z91iEHa2",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "particle-effects"
+      ]
+    },
+    {
+      "slug": "tools-and-utils",
+      "why": "3D tools and handheld items",
+      "fabric": "Y7lmVtnz",
+      "neoforge": "Y7lmVtnz",
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "mace-fusion",
+      "why": "A new mace model",
+      "fabric": "Z3JtFYNf",
+      "neoforge": "Z3JtFYNf",
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "icons",
+      "why": "Clearer icons in menus and inventories",
+      "fabric": "5mLQJaIu",
+      "neoforge": "5mLQJaIu",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "respackopts"
+      ]
+    },
+    {
+      "slug": "shiny-hearts",
+      "why": "Shinier hearts and status icons",
+      "fabric": "shswYS7i",
+      "neoforge": "shswYS7i",
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "trabens-3d-arrow-models-reborned",
+      "why": "3D arrows",
+      "fabric": "GCge2UKI",
+      "neoforge": "GCge2UKI",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "entity-model-features"
+      ]
+    },
+    {
+      "slug": "26.3shaderpanorama",
+      "why": "A new title screen background, made with shaders",
+      "fabric": "ydOEA6ON",
+      "neoforge": "ydOEA6ON",
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "light-leak",
+      "why": "Torches and lanterns glow nicely",
+      "fabric": "STOlYrbS",
+      "neoforge": "STOlYrbS",
+      "download": "modrinth",
+      "group": "Resource packs"
     }
   ]
 }
