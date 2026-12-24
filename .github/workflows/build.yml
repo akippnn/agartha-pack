@@ -1,12 +1,17 @@
 name: build
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
     tags: ['v*']
   pull_request:
 
 permissions:
   contents: read
+
+# A newer push to the same branch or pull request replaces the older run. A release is never cancelled.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   build:
@@ -22,10 +27,20 @@ jobs:
         with:
           java-version: '25'
           distribution: temurin
+      - uses: gradle/actions/setup-gradle@v6
+      # The pack tool keeps the mods it downloads here. A cache for the same pack.json is the best; an older one still
+      # saves most of the downloads, and the tool checks every file against its checksum anyway.
+      - uses: actions/cache@v6
+        with:
+          path: build/mods
+          key: mods-${{ hashFiles('pack.json') }}
+          restore-keys: mods-
       - name: Check that the tag matches the pack version
         if: github.ref_type == 'tag'
         run: grep -qx "version=${GITHUB_REF_NAME#v}" gradle.properties
       - run: ./pack build
+      # The tests of the fork commands and of the update at the start of the game. They need no display and no secrets.
+      - run: ./pack check
       - uses: actions/upload-artifact@v7
         with:
           name: pack
@@ -54,7 +69,15 @@ jobs:
             echo
             echo "- **Agartha-Fabric-$version.zip** and **Agartha-NeoForge-$version.zip**: the mods in one download. Follow HOW TO INSTALL inside."
             echo "- **.mrpack**: for Prism Launcher and the Modrinth App."
-            echo "- **ImmediatelyFast** and **imageframeclient**: our changed versions for NeoForge, which the game downloads from here."
+            # Only the mods that are really in the backup files: ours are added or taken away as forks come and go.
+            changed=""
+            for file in dist/public-extras/Agartha-*.jar; do
+              case "$file" in
+                *-update.jar) ;;
+                *) if [ -e "$file" ]; then changed="${changed:+$changed, }**$(basename "$file")**"; fi ;;
+              esac
+            done
+            if [ -n "$changed" ]; then echo "- Mods we changed, which the game downloads from here: $changed"; fi
             echo "- **AgarthaPack-plugin**: only for the server."
             echo
             echo '```'

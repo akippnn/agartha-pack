@@ -20,7 +20,14 @@ jobs:
         with:
           ref: main
       - name: Look for newer mods
-        run: ./pack update > changes.txt
+        run: |
+          ./pack update > output.txt
+          # Lines that start with "fork:" say that the original of a fork has caught up. They are not changes.
+          grep -v '^fork: ' output.txt > changes.txt || true
+          grep '^fork: ' output.txt | sed 's/^fork: //' > forks.txt || true
+          if [ -s forks.txt ]; then
+            { echo "### Forks that can go"; echo; sed 's/^/- /' forks.txt; } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Open a pull request
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,6 +40,12 @@ jobs:
             echo '```'
             cat changes.txt
             echo '```'
+            if [ -s forks.txt ]; then
+              echo
+              echo "Forks that can go, because the original has a version for our Minecraft now. Replace the fork with the original, then remove the fork from the pack:"
+              echo
+              sed 's/^/- /' forks.txt
+            fi
             echo
             echo "GitHub does not build pull requests from workflows by itself. Close and reopen this one to start the build,"
             echo 'and try the result with `./pack test` before a release.'
