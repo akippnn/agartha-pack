@@ -551,13 +551,6 @@
       ]
     },
     {
-      "slug": "asyncparticles",
-      "why": "Particles update in the background and draw faster",
-      "fabric": "LE9LDwLS",
-      "neoforge": "LE9LDwLS",
-      "group": "Speed"
-    },
-    {
       "slug": "c2me-fabric",
       "why": "Loads and builds the world faster",
       "fabric": "vzQuYLE3",
