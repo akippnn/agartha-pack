@@ -13,7 +13,7 @@ import java.util.List;
 final class Settings {
 	private static final String INSIDE = "/agartha-settings/";
 	/** Paths below the config folder. */
-	private static final List<String> FILES = List.of("subtle_effects/blocks.toml", "subtle_effects/entities.toml",
+	private static final List<String> FILES = List.of("particular-common.toml", "subtle_effects/blocks.toml", "subtle_effects/entities.toml",
 		"subtle_effects/environment.toml", "subtle_effects/general.toml", "visuality.json");
 
 	private Settings() {}
