@@ -26,7 +26,7 @@ LOADERS = {"fabric": "Fabric", "neoforge": "NeoForge"}
 ANY_LOADER = {"minecraft", "iris"}  # how Modrinth marks resource packs and shaders
 # Licences that clearly allow sharing copies. Players download mods under any other licence from Modrinth.
 OPEN = re.compile(r"^(MIT|Apache-2\.0|BSD-|ISC|MPL-2\.0|L?GPL-|AGPL-|CC0-1\.0|Unlicense|Zlib)")
-FOLDERS = {"resourcepack": "resourcepacks", "shader": "shaderpacks"}  # where files go that are not mods
+FOLDERS = {"resourcepack": "agartha-packs", "shader": "shaderpacks"}  # where files go that are not mods
 API = "https://api.modrinth.com/v2/"
 CDN = "https://cdn.modrinth.com/"
 RELEASES = "https://github.com/akippnn/agartha-pack/releases/download/"
@@ -126,7 +126,7 @@ def modrinth_file(path, version):
 
 def folder_of(name):
     """The game folder for a file, by the same rule as ModSwitch in the helper mod."""
-    return "mods" if name.endswith(".jar") else "shaderpacks" if name.startswith("Agartha-shader-") else "resourcepacks"
+    return "mods" if name.endswith(".jar") else "shaderpacks" if name.startswith("Agartha-shader-") else "agartha-packs"
 
 
 def entry(id, name, path, url, title, why, group=None, needs=(), download=None, off=False):
