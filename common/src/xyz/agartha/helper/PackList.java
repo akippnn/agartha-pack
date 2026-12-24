@@ -37,9 +37,20 @@ record PackList(String version, String minecraft, List<Entry> files, List<Entry>
 	 * @param group null for libraries, which are on while a mod needs them
 	 * @param needs ids of other files
 	 * @param download "modrinth" if the file is never part of our own downloads, or else null
+	 * @param off true if a player who gets this file for the first time has it switched off, or else null. It only
+	 *     matters for a file that was never installed; what a player has already stays as it is. Version 1.3.0 ignores it.
 	 */
 	record Entry(String id, String name, String title, String why, String group, List<String> needs, long size, String sha512,
-		String url, String download) {}
+		String url, String download, Boolean off) {
+		Entry(String id, String name, String title, String why, String group, List<String> needs, long size, String sha512, String url,
+			String download) {
+			this(id, name, title, why, group, needs, size, sha512, url, download, null);
+		}
+
+		boolean startsOff() {
+			return Boolean.TRUE.equals(off);
+		}
+	}
 
 	/** @throws IOException if anything in the list is not as expected; a part of a list is never used */
 	static PackList parse(String json) throws IOException {

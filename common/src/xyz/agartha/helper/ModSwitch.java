@@ -31,6 +31,7 @@ public final class ModSwitch {
 	/** Install the new file, switched on or off like the old one. */
 	static final String FOLLOW = "follow";
 	static final String TURN_ON = "on";
+	/** Install the new file switched off, also if it has no old file. */
 	static final String TURN_OFF = "off";
 	static final String REMOVE = "remove";
 	private static final int TRIES = 20;

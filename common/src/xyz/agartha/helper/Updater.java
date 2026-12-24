@@ -21,7 +21,8 @@ import org.slf4j.LoggerFactory;
  * {@link ModSwitch} moves the files to the mods folder after the game has closed.
  *
  * <p>{@code config/agartha-installed.json} lists what the pack installed. A file that is in it but no longer in the mods
- * folder was deleted by the player and stays away. Files that are not in it are never changed.
+ * folder was deleted by the player and stays away. Files that are not in it are never changed. A file that is new to the
+ * pack and has {@code off} in the list is installed switched off, and only then: after that the player decides.
  */
 final class Updater {
 	enum Status { CHECKING, CURRENT, OFFERED, LOADING, READY, FAILED }
@@ -296,9 +297,10 @@ final class Updater {
 			Path file = present(before == null ? mod.name() : before.name());
 			if (before != null) known.add(before);
 			if (file == null && before != null) continue;
-			on.put(mod.id(), file == null || !file.toString().endsWith(ModSwitch.OFF));
+			on.put(mod.id(), file == null ? !mod.startsOff() : !file.toString().endsWith(ModSwitch.OFF));
 			if (file == null) {
-				result.add(new Change(mod, ModSwitch.FOLLOW, null));
+				// Only here, where the pack never installed the file: the player's own choice is never overridden.
+				result.add(new Change(mod, mod.startsOff() ? ModSwitch.TURN_OFF : ModSwitch.FOLLOW, null));
 			} else if (before == null) {
 				if (ModSwitch.matches(file, mod.sha512())) known.add(mod);
 				else LOGGER.info("Left {} alone, because the pack did not install it", mod.name());
