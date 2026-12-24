@@ -63,6 +63,7 @@ public final class Helper {
 	public Helper(Loader loader) {
 		this.loader = loader;
 		updater = new Updater(loader.configDir(), loader.file(), loader.name(), loader.version(), SharedConstants.getCurrentVersion().name());
+		ResourcePacks.use(updater);
 	}
 
 	/** Runs every client tick. The version is sent once per connection, as soon as the server announces its channels. */
@@ -73,7 +74,6 @@ public final class Helper {
 			tuneSoundOnce();
 			readDances();
 			danceView.follow();
-			ResourcePacks.select(updater, this::settings, this::save);
 			welcomePending = !wasWelcomed();
 		}
 		if (welcomePending && client.gui.screen() instanceof TitleScreen title) {

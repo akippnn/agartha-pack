@@ -2,8 +2,10 @@ package xyz.agartha.helper;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -66,6 +68,30 @@ final class ModList {
 				if (!users.isEmpty() && users.stream().noneMatch(this::isOn)) again = off.add(library.id());
 			}
 		}
+	}
+
+	/** Whether any of a group's files is a mod. The game reads mods only at its start, resource packs and shaders at any time. */
+	boolean needsRestart(String group) {
+		return in(group).stream().anyMatch(ModList::isMod);
+	}
+
+	/** Whether what the player changed so far only counts after a restart. */
+	boolean needsRestart() {
+		return mods.stream().anyMatch(mod -> isMod(mod) && off.contains(mod.id()) != offBefore.contains(mod.id()));
+	}
+
+	private static boolean isMod(PackList.Entry file) {
+		return file.name().endsWith(".jar");
+	}
+
+	/** Switches everything while the game runs. Only for changes without {@link #needsRestart()}. */
+	void applyNow() {
+		Map<String, Boolean> switches = new HashMap<>();
+		for (PackList.Entry file : mods) {
+			boolean isOff = off.contains(file.id());
+			if (isOff != offBefore.contains(file.id())) switches.put(file.name(), !isOff);
+		}
+		ResourcePacks.change(updater, switches);
 	}
 
 	/** Has the files renamed as soon as the game has closed. */

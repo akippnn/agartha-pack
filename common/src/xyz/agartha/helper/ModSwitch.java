@@ -26,6 +26,8 @@ import java.util.concurrent.TimeUnit;
  */
 public final class ModSwitch {
 	static final String OFF = ".disabled";
+	/** Our resource packs. Not the game's own folder, so that they stay out of its list: see {@link ResourcePacks}. */
+	static final String PACKS = "agartha-packs";
 	static final String PLAN = "plan.txt";
 	static final String DONE = "done.txt";
 	/** What was in the plan that finished last. An update that finds only steps from it again does not run twice. */
@@ -48,10 +50,10 @@ public final class ModSwitch {
 
 	private ModSwitch() {}
 
-	/** The folder for a file of the pack: the mods folder, or the one beside it for resource packs or for shaders. */
+	/** The folder for a file of the pack: the mods folder, or the one beside it for our resource packs or for shaders. */
 	static Path folder(Path mods, String name) {
 		if (name.endsWith(".jar")) return mods;
-		return mods.resolveSibling(name.startsWith("Agartha-shader-") ? "shaderpacks" : "resourcepacks");
+		return mods.resolveSibling(name.startsWith("Agartha-shader-") ? "shaderpacks" : PACKS);
 	}
 
 	public static void main(String[] args) throws Exception {

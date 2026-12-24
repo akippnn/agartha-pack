@@ -13,6 +13,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -52,6 +54,9 @@ final class Updater {
 	private final boolean interrupted;
 	/** The process that the update program waits for. Only tests use another one. */
 	private final long gamePid;
+	/** Files switched during the game that still have their old name, and whether they are on. */
+	private final Map<String, Boolean> switched = new ConcurrentHashMap<>();
+	private final AtomicBoolean atExit = new AtomicBoolean();
 	/** Null until the pack has installed something. */
 	private volatile PackList installed;
 	private volatile boolean coming;
@@ -247,8 +252,44 @@ final class Updater {
 	}
 
 	boolean isOff(String name) {
+		Boolean on = switched.get(name);
+		if (on != null) return !on;
 		Path folder = ModSwitch.folder(mods, name);
 		return !Files.exists(folder.resolve(name)) && Files.exists(folder.resolve(name + ModSwitch.OFF));
+	}
+
+	/** Has a file count as on or off from now on. {@link #renameSwitched} makes it last. */
+	void switchNow(String name, boolean on) {
+		switched.put(name, on);
+	}
+
+	/**
+	 * Renames the files from {@link #switchNow}. Windows does not allow it while the game has a file open. Those stay as
+	 * they are until the next call or the end of the game.
+	 */
+	void renameSwitched() {
+		for (Map.Entry<String, Boolean> change : Map.copyOf(switched).entrySet()) {
+			Path folder = ModSwitch.folder(mods, change.getKey());
+			Path on = folder.resolve(change.getKey());
+			Path off = folder.resolve(change.getKey() + ModSwitch.OFF);
+			Path from = change.getValue() ? off : on;
+			Path to = change.getValue() ? on : off;
+			try {
+				if (Files.exists(from) && !Files.exists(to)) Files.move(from, to);
+				switched.remove(change.getKey(), change.getValue());
+			} catch (IOException e) {
+				if (atExit.compareAndSet(false, true)) Runtime.getRuntime().addShutdownHook(new Thread(this::switchAfterExit, "Agartha switches"));
+			}
+		}
+	}
+
+	private void switchAfterExit() {
+		if (switched.isEmpty()) return;
+		try {
+			launch(switched.entrySet().stream().map(change -> (change.getValue() ? "+" : "-") + change.getKey()).toList());
+		} catch (IOException e) {
+			LOGGER.warn("Could not switch the files", e);
+		}
 	}
 
 	/**
@@ -264,6 +305,7 @@ final class Updater {
 		command.add(mods.toString());
 		command.add(downloads.toString());
 		command.addAll(switches);
+		for (String change : switches) switched.remove(change.substring(1));
 		new ProcessBuilder(command).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
 	}
 

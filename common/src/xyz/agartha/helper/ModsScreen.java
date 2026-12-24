@@ -3,6 +3,7 @@ package xyz.agartha.helper;
 import java.io.IOException;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -11,12 +12,15 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
-/** Switches the pack's mods on and off, one by one or a whole group. Changes need a restart of the game. */
+/** Switches the pack's files on and off, one by one or a whole group. Mods need a restart of the game, the rest does not. */
 final class ModsScreen extends BoxScreen {
 	private static final int ROW = 14;
 	private static final int BOX = 9;
 	private static final int DIM = 0xFFA8B8C0;
+	private static final Identifier RESTART = Identifier.fromNamespaceAndPath("agartha", "textures/gui/restart.png");
+	private static final int RESTART_SIZE = 9;
 
 	private final ModList mods;
 	private double scroll;
@@ -38,7 +42,12 @@ final class ModsScreen extends BoxScreen {
 			.bounds(left + PADDING, top + boxHeight - 28, half, 20).build());
 		addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> onClose())
 			.bounds(left + PADDING + half + 4, top + boxHeight - 28, half, 20).build());
+		refresh();
+	}
+
+	private void refresh() {
 		save.active = mods.changed();
+		save.setMessage(Component.literal(mods.changed() && !mods.needsRestart() ? "Apply" : "Save and quit game"));
 	}
 
 	@Override
@@ -48,6 +57,13 @@ final class ModsScreen extends BoxScreen {
 
 	private void save() {
 		try {
+			if (!mods.needsRestart()) {
+				mods.applyNow();
+				ModsScreen again = new ModsScreen(helper, parent, ModList.load(helper.updater));
+				again.scroll = scroll;
+				minecraft.gui.setScreen(again);
+				return;
+			}
 			mods.applyAfterExit();
 			minecraft.stop();
 		} catch (IOException e) {
@@ -59,8 +75,6 @@ final class ModsScreen extends BoxScreen {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics) {
 		super.extractBackground(graphics);
-		String note = "Changes need a restart";
-		graphics.text(font, note, left + boxWidth - PADDING - font.width(note), top + PADDING, mods.changed() ? Card.KEY_SHARED : DIM);
 		if (helper.updater.updateComing()) graphics.text(font, "An update comes with your next start", left + PADDING, top + boxHeight - 41, DIM);
 	}
 
@@ -93,7 +107,7 @@ final class ModsScreen extends BoxScreen {
 				}
 				y += 6;
 			}
-			save.active = mods.changed();
+			refresh();
 		}
 
 		private static boolean hit(double mouse, int y) {
@@ -109,6 +123,11 @@ final class ModsScreen extends BoxScreen {
 				long on = entries.stream().filter(mods::isOn).count();
 				box(graphics, getX(), y, on == entries.size(), on > 0);
 				graphics.text(font, group, getX() + BOX + 6, y + 3, ACCENT);
+				if (mods.needsRestart(group)) {
+					int x = getX() + BOX + 6 + font.width(group) + 8;
+					graphics.blit(GuiPipeline.TEXTURED, RESTART, x, y + 2, 0, 0, RESTART_SIZE, RESTART_SIZE, RESTART_SIZE, RESTART_SIZE);
+					graphics.text(font, "Restart required", x + RESTART_SIZE + 4, y + 3, Card.KEY_SHARED);
+				}
 				y += ROW;
 				for (PackList.Entry mod : entries) {
 					boolean isOn = mods.isOn(mod);
