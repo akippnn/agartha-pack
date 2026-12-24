@@ -11,6 +11,7 @@
   ./pack release 1.1.0              set the pack version
   ./pack build                      compile and write dist/public, and the files for launchers and the server to dist/public-extras
   ./pack test [HOST:PORT]           build, then open the game with the Fabric files
+  ./pack server FOLDER [--check]    put every plugin that a server needs in its plugins folder, or only say what is missing
 
 SLUG is the last part of a mod's Modrinth address. The helper mod downloads the mods from the addresses in
 agartha-LOADER.json. Mods marked "download": "modrinth" have a licence that does not clearly allow sharing copies: they
@@ -22,11 +23,15 @@ A mod that a mod without "off" needs can't have it.
 A mod marked "fork" is a mod that we changed: it has its own public repository, which builds and releases the files, and
 the pack takes them from there (see "Forks" in README.md). Its "fabric" and "neoforge" hold {"file", "sha512"}; a file that
 is null means the fork has no build for that loader.
+The plugins of a server are in server.json, each with its version on Modrinth and its checksum. "plugin" is the name in its
+plugin.yml, by which an older file is found. Our own plugin is built and comes along. Stop the server before you change
+its plugins, because it does not read them again while it runs.
 """
 import argparse, hashlib, io, json, os, pathlib, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CACHE, DIST, PACK = ROOT / "build" / "mods", ROOT / "dist", ROOT / "pack.json"
+SERVER = ROOT / "server.json"
 LOADERS = {"fabric": "Fabric", "neoforge": "NeoForge"}
 ANY_LOADER = {"minecraft", "iris"}  # how Modrinth marks resource packs and shaders
 # Licences that clearly allow sharing copies. Players download mods under any other licence from Modrinth.
@@ -596,6 +601,91 @@ def command_build(_):
     check_licences(DIST, mods)
 
 
+def plugin_name(path):
+    """The name of a plugin from its own description, or None if this is not a plugin."""
+    try:
+        with zipfile.ZipFile(path) as jar:
+            for description in ("paper-plugin.yml", "plugin.yml"):
+                if description in jar.namelist():
+                    found = re.search(r"^name:\s*['\"]?([\w. -]+?)['\"]?\s*$", jar.read(description).decode(), re.M)
+                    return found[1] if found else None
+    except zipfile.BadZipFile:
+        pass
+    return None
+
+
+def download_plugin(plugin):
+    """Downloads a plugin of server.json, checks it and returns its path."""
+    version = api("version/" + plugin["version"])
+    file = next((f for f in version["files"] if f["primary"]), version["files"][0])
+    name = re.sub(r"[^A-Za-z0-9._+-]+", "-", file["filename"])
+    if not re.fullmatch(r"[A-Za-z0-9._+-]+\.jar", name) or not file["url"].startswith(CDN):
+        sys.exit(f"unexpected file for {plugin['slug']}: {name!r} from {file['url']}")
+    path = CACHE / "plugins" / name
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(fetch(file["url"]))
+    if hashlib.sha512(path.read_bytes()).hexdigest() != plugin["sha512"]:
+        path.unlink()
+        sys.exit(f"checksum mismatch: {name}")
+    if plugin_name(path) != plugin["plugin"]:
+        sys.exit(f"{name} calls itself {plugin_name(path)}, not {plugin['plugin']}")
+    return path
+
+
+def install_plugin(path, folder, installed):
+    """Copies a plugin into the folder, then deletes the other files of the same plugin."""
+    part = folder / (path.name + ".part")
+    shutil.copyfile(path, part)
+    part.replace(folder / path.name)
+    for old in installed:
+        if old.name != path.name:
+            old.unlink()
+
+
+def command_server(args):
+    folder = pathlib.Path(args.folder).expanduser()
+    if folder.name != "plugins":
+        folder = folder / "plugins"
+    if not folder.parent.is_dir():
+        sys.exit(f"there is no folder {folder.parent}")
+    installed = {}
+    for jar in sorted(folder.glob("*.jar")):
+        installed.setdefault(plugin_name(jar), []).append(jar)
+    problems = 0
+    for plugin in json.loads(SERVER.read_text())["plugins"]:
+        files = installed.get(plugin["plugin"], [])
+        if len(files) == 1 and hashlib.sha512(files[0].read_bytes()).hexdigest() == plugin["sha512"]:
+            print(f"ok        {plugin['plugin']}")
+            continue
+        state = "differs" if files else "missing"
+        if args.check:
+            problems += 1
+        else:
+            install_plugin(download_plugin(plugin), folder_made(folder), files)
+            state = "replaced" if files else "added"
+        print(f"{state:<9} {plugin['plugin']}: {plugin['why']}")
+    ours = installed.get("AgarthaPack", [])
+    if args.check:
+        problems += not ours
+        print(f"{'ok' if ours else 'missing':<9} AgarthaPack")
+    else:
+        gradle(":plugin:build")
+        release = re.search(r"^version=(.+)$", (ROOT / "gradle.properties").read_text(), re.M)[1].strip()
+        built = CACHE / "plugins" / "AgarthaPack.jar"
+        built.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(next((ROOT / "plugin" / "build" / "libs").glob(f"*-{release}.jar")), built)
+        install_plugin(built, folder_made(folder), ours)
+        print(f"built     AgarthaPack {release}")
+    if problems:
+        sys.exit(f"{problems} plugins are missing or differ; run ./pack server without --check to install them")
+
+
+def folder_made(folder):
+    folder.mkdir(exist_ok=True)
+    return folder
+
+
 def command_test(args):
     command_build(args)
     folder = ROOT / "build" / "client" / "mods"
@@ -621,6 +711,9 @@ def main():
     commands.add_parser("fork").add_argument("slug")
     commands.add_parser("release").add_argument("version")
     commands.add_parser("test").add_argument("server", nargs="?")
+    serving = commands.add_parser("server")
+    serving.add_argument("folder")
+    serving.add_argument("--check", action="store_true")
     args = parser.parse_args()
     try:
         globals()["command_" + args.command](args)
