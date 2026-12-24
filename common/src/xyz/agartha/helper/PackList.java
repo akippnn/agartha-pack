@@ -39,9 +39,15 @@ record PackList(String version, String minecraft, List<Entry> files, List<Entry>
 	 * @param download "modrinth" if the file is never part of our own downloads, or else null
 	 * @param off true if a player who gets this file for the first time has it switched off, or else null. It only
 	 *     matters for a file that was never installed; what a player has already stays as it is. Version 1.3.0 ignores it.
+	 * @param without the end of the sentence "If you turn it off, ...", or null
 	 */
 	record Entry(String id, String name, String title, String why, String group, List<String> needs, long size, String sha512,
-		String url, String download, Boolean off) {
+		String url, String download, Boolean off, String without) {
+		Entry(String id, String name, String title, String why, String group, List<String> needs, long size, String sha512, String url,
+			String download, Boolean off) {
+			this(id, name, title, why, group, needs, size, sha512, url, download, off, null);
+		}
+
 		Entry(String id, String name, String title, String why, String group, List<String> needs, long size, String sha512, String url,
 			String download) {
 			this(id, name, title, why, group, needs, size, sha512, url, download, null);

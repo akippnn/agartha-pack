@@ -77,6 +77,7 @@ public final class Helper {
 			updater.start();
 			tuneSoundOnce();
 			readDances();
+			readFeatures();
 			danceView.follow();
 			welcomePending = !wasWelcomed();
 		}
@@ -198,7 +199,7 @@ public final class Helper {
 	 */
 	public boolean playerList(GuiGraphicsExtractor graphics) {
 		Minecraft client = Minecraft.getInstance();
-		if (client.getConnection() == null || client.player == null || !client.options.keyPlayerList.isDown() || !loader.serverListens()) return false;
+		if (!Feature.PLAYER_LIST.isOn() || client.getConnection() == null || client.player == null || !client.options.keyPlayerList.isDown() || !loader.serverListens()) return false;
 		if (client.getConnection().scoreboard().getDisplayObjective(DisplaySlot.LIST) != null) return false;
 		playerList.extract(graphics);
 		return true;
@@ -248,18 +249,34 @@ public final class Helper {
 		return join;
 	}
 
-	/** A small button in the title screen's top right corner for switching mods, or null if that is not possible here. */
+	/** A small button for {@link SettingsScreen} in the title screen's top right corner. */
 	public Button modsButton(Screen titleScreen) {
-		ModList mods = mods();
-		return mods == null ? null : Button.builder(Component.literal("Agartha mods"), button -> openMods(titleScreen)).bounds(titleScreen.width - 94, 4, 90, 20).build();
+		return Button.builder(Component.literal("Mod Settings"), button -> openSettings(titleScreen)).bounds(titleScreen.width - 94, 4, 90, 20).build();
 	}
 
-	void openMods(Screen parent) {
-		ModList mods = mods();
-		if (mods != null) Minecraft.getInstance().gui.setScreen(new ModsScreen(this, parent, mods));
+	void openSettings(Screen parent) {
+		Minecraft.getInstance().gui.setScreen(new SettingsScreen(this, parent, mods()));
 	}
 
-	ModList mods() {
+	void saveFeatures() {
+		try {
+			JsonObject settings = settings();
+			Feature.write(settings);
+			save(settings);
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("Could not save the settings", e);
+		}
+	}
+
+	private void readFeatures() {
+		try {
+			Feature.read(settings());
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("Could not read the settings", e);
+		}
+	}
+
+	private ModList mods() {
 		try {
 			return ModList.load(updater);
 		} catch (IOException | RuntimeException e) {

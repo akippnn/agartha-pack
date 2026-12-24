@@ -5,10 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.narration.NarratedElementType;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
@@ -43,12 +40,12 @@ final class GuideScreen extends BoxScreen {
 		scroll = guide.scrollAmount();
 	}
 
-	private final class Guide extends AbstractScrollArea {
+	private final class Guide extends ScrollList {
 		private final List<Line> lines = new ArrayList<>();
 		private int contentHeight;
 
 		Guide(int x, int y, int width, int height) {
-			super(x, y, width, height, Component.literal("Keys and tips"), defaultSettings(16));
+			super(x, y, width, height, "Keys and tips", 16);
 			heading("Your keys");
 			key(helper.menuKey, "Agartha menu: everything below is in it");
 			key(Keys.find(Keys.VOICE), "Voice chat: microphone, volume, push to talk");
@@ -133,11 +130,6 @@ final class GuideScreen extends BoxScreen {
 			}
 			graphics.disableScissor();
 			extractScrollbar(graphics);
-		}
-
-		@Override
-		protected void updateWidgetNarration(NarrationElementOutput output) {
-			output.add(NarratedElementType.TITLE, getMessage());
 		}
 	}
 }

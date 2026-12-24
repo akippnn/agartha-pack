@@ -46,8 +46,8 @@ final class MenuScreen extends BoxScreen {
 			.bounds(left + PADDING, y, quarter, 18).build());
 		addRenderableWidget(Button.builder(Component.literal("Change keys"), button -> changeKeys())
 			.bounds(left + PADDING + quarter + GAP, y, quarter, 18).build());
-		addRenderableWidget(Button.builder(Component.literal("Mods"), button -> helper.openMods(this))
-			.bounds(left + PADDING + 2 * (quarter + GAP), y, quarter, 18).build()).active = helper.mods() != null;
+		addRenderableWidget(Button.builder(Component.literal("Mod Settings"), button -> helper.openSettings(this))
+			.bounds(left + PADDING + 2 * (quarter + GAP), y, quarter, 18).build());
 		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
 			.bounds(left + PADDING + 3 * (quarter + GAP), y, quarter, 18).build());
 	}

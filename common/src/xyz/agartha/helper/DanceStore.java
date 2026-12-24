@@ -2,11 +2,8 @@ package xyz.agartha.helper;
 
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.narration.NarratedElementType;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
@@ -85,9 +82,9 @@ final class DanceStore extends BoxScreen {
 		graphics.text(font, count, left + boxWidth - PADDING - font.width(count), top + PADDING, DIM);
 	}
 
-	private final class Rows extends AbstractScrollArea {
+	private final class Rows extends ScrollList {
 		Rows(int x, int y, int width, int height) {
-			super(x, y, width, height, Component.literal("Dances"), defaultSettings(ROW));
+			super(x, y, width, height, "Dances", ROW);
 		}
 
 		@Override
@@ -106,8 +103,8 @@ final class DanceStore extends BoxScreen {
 		}
 
 		@Override
-		public void onClick(MouseButtonEvent event, boolean doubleClick) {
-			int index = isOverScrollbar(event.x(), event.y()) ? -1 : at(event.x(), event.y());
+		void select(MouseButtonEvent event) {
+			int index = at(event.x(), event.y());
 			if (index >= 0) click(found.get(index));
 		}
 
@@ -127,11 +124,6 @@ final class DanceStore extends BoxScreen {
 			}
 			graphics.disableScissor();
 			extractScrollbar(graphics);
-		}
-
-		@Override
-		protected void updateWidgetNarration(NarrationElementOutput output) {
-			output.add(NarratedElementType.TITLE, getMessage());
 		}
 	}
 }

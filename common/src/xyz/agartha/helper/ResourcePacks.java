@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
 /**
  * The pack's own resource packs. They are in the folder {@value ModSwitch#PACKS}, which the game itself does not read,
  * and the mixins add them: always on, above the look of the game and its mods, below every pack that the player selects,
- * and never in the game's list of resource packs. {@link ModsScreen} switches them.
+ * and never in the game's list of resource packs. {@link SettingsScreen} switches them.
  */
 public final class ResourcePacks {
 	private static final String ID = "agartha/";

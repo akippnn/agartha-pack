@@ -17,11 +17,16 @@ final class ModList {
 	/** Ids of mods. */
 	private final Set<String> off = new HashSet<>();
 	private final Set<String> offBefore;
+	/** Which mods the running game was started without. */
+	private final Set<String> offAtStart = new HashSet<>();
 
 	private ModList(Updater updater, List<PackList.Entry> mods) {
 		this.updater = updater;
 		this.mods = mods;
-		for (PackList.Entry mod : mods) if (updater.isOff(mod.name())) off.add(mod.id());
+		for (PackList.Entry mod : mods) {
+			if (updater.isOff(mod.name())) off.add(mod.id());
+			if (isMod(mod) && !updater.isLoaded(mod.name())) offAtStart.add(mod.id());
+		}
 		offBefore = Set.copyOf(off);
 	}
 
@@ -69,17 +74,33 @@ final class ModList {
 		}
 	}
 
-	/** Whether any of a group's files is a mod. The game reads mods only at its start, resource packs and shaders at any time. */
-	boolean needsRestart(String group) {
-		return in(group).stream().anyMatch(ModList::isMod);
+	/** The titles of what a click on this file switches with it, without libraries. Nothing changes. */
+	List<String> alsoSwitched(PackList.Entry file) {
+		Set<String> now = Set.copyOf(off);
+		set(file, !isOn(file));
+		List<String> titles = mods.stream().filter(other -> other != file && other.group() != null && off.contains(other.id()) != now.contains(other.id()))
+			.map(PackList.Entry::title).toList();
+		off.clear();
+		off.addAll(now);
+		return titles;
 	}
 
-	/** Whether what the player changed so far only counts after a restart. */
-	boolean needsRestart() {
-		return mods.stream().anyMatch(mod -> isMod(mod) && off.contains(mod.id()) != offBefore.contains(mod.id()));
+	/** Whether the running game differs from what is chosen for this file, because it reads mods only at its start. */
+	boolean waits(PackList.Entry file) {
+		return isMod(file) && off.contains(file.id()) != offAtStart.contains(file.id());
 	}
 
-	private static boolean isMod(PackList.Entry file) {
+	/** How many mods change with the next start of the game, without libraries. */
+	int waiting() {
+		return (int) mods.stream().filter(mod -> mod.group() != null && waits(mod)).count();
+	}
+
+	/** Whether the player changed resource packs or shaders, which can change while the game runs. */
+	boolean packsChanged() {
+		return switches().keySet().stream().anyMatch(name -> !name.endsWith(".jar"));
+	}
+
+	static boolean isMod(PackList.Entry file) {
 		return file.name().endsWith(".jar");
 	}
 
@@ -93,8 +114,17 @@ final class ModList {
 		return switches;
 	}
 
-	/** Has the files renamed as soon as the game has closed. */
-	void applyAfterExit() throws IOException {
-		updater.launch(switches().entrySet().stream().map(change -> (change.getValue() ? "+" : "-") + change.getKey()).toList());
+	/**
+	 * Has mods switched as soon as the game has closed.
+	 *
+	 * @return resource packs and shaders to switch now: file names and whether they are to be on
+	 */
+	Map<String, Boolean> apply() {
+		Map<String, Boolean> packs = switches();
+		Map<String, Boolean> later = new HashMap<>(packs);
+		packs.keySet().removeIf(name -> name.endsWith(".jar"));
+		later.keySet().removeAll(packs.keySet());
+		later.forEach(updater::switchAtExit);
+		return packs;
 	}
 }

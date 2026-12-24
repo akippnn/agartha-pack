@@ -262,17 +262,34 @@ final class Updater {
 		return !Files.exists(folder.resolve(name)) && Files.exists(folder.resolve(name + ModSwitch.OFF));
 	}
 
+	/** Whether a mod was switched on when the game started. Mod files keep their names until the game has closed. */
+	boolean isLoaded(String name) {
+		return Files.exists(ModSwitch.folder(mods, name).resolve(name));
+	}
+
+	/** Has a mod count as on or off from now on, and renames its file once the game has closed. */
+	void switchAtExit(String name, boolean on) {
+		if (isLoaded(name) == on) switched.remove(name);
+		else switched.put(name, on);
+		hookExit();
+	}
+
+	private void hookExit() {
+		if (atExit.compareAndSet(false, true)) Runtime.getRuntime().addShutdownHook(new Thread(this::switchAfterExit, "Agartha switches"));
+	}
+
 	/** Has a file count as on or off from now on. {@link #renameSwitched} makes it last. */
 	void switchNow(String name, boolean on) {
 		switched.put(name, on);
 	}
 
 	/**
-	 * Renames the files from {@link #switchNow}. Windows does not allow it while the game has a file open. Those stay as
+	 * Renames the files from {@link #switchNow}, but not mods, which wait for the end of the game. Windows does not allow it while the game has a file open. Those stay as
 	 * they are until the next call or the end of the game.
 	 */
 	void renameSwitched() {
 		for (Map.Entry<String, Boolean> change : Map.copyOf(switched).entrySet()) {
+			if (change.getKey().endsWith(".jar")) continue;
 			Path folder = ModSwitch.folder(mods, change.getKey());
 			Path on = folder.resolve(change.getKey());
 			Path off = folder.resolve(change.getKey() + ModSwitch.OFF);
@@ -282,7 +299,7 @@ final class Updater {
 				if (Files.exists(from) && !Files.exists(to)) Files.move(from, to);
 				switched.remove(change.getKey(), change.getValue());
 			} catch (IOException e) {
-				if (atExit.compareAndSet(false, true)) Runtime.getRuntime().addShutdownHook(new Thread(this::switchAfterExit, "Agartha switches"));
+				hookExit();
 			}
 		}
 	}
