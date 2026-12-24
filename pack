@@ -14,6 +14,9 @@ SLUG is the last part of a mod's Modrinth address. The helper mod downloads the 
 agartha-LOADER.json. Mods marked "download": "modrinth" have a licence that does not clearly allow sharing copies: they
 are only in that list, never in a file we publish. A mod marked "nested" is part of the helper mod. Players can switch
 off mods that have a "group" in the game; the others are libraries, which follow the mods that need them.
+A mod marked "off": true is installed switched off for players who never had it: the lists carry the mark, and the files
+for launchers are named as switched off. Players switch it on in the game, and what a player has already stays as it is.
+A mod that a mod without "off" needs can't have it.
 """
 import argparse, hashlib, io, json, os, pathlib, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request, zipfile
 
@@ -126,24 +129,50 @@ def folder_of(name):
     return "mods" if name.endswith(".jar") else "shaderpacks" if name.startswith("Agartha-shader-") else "resourcepacks"
 
 
-def entry(id, name, path, url, title, why, group=None, needs=(), download=None):
+def entry(id, name, path, url, title, why, group=None, needs=(), download=None, off=False):
     return {"id": id, "name": name, "title": title, "why": why, "group": group, "needs": sorted(needs), "size": path.stat().st_size,
-            "sha512": hashlib.sha512(path.read_bytes()).hexdigest(), "url": url, **({"download": download} if download else {})}
+            "sha512": hashlib.sha512(path.read_bytes()).hexdigest(), "url": url, **({"download": download} if download else {}),
+            **({"off": True} if off else {})}
+
+
+def launcher_name(mod, path):
+    """The name of a file in a download for launchers: with .disabled if it starts switched off, as the helper mod names it."""
+    return shown(path) + (".disabled" if mod.get("off") else "")
+
+
+def requirements(mods):
+    """Returns the slugs that each mod needs, among the slugs of these mods: what Modrinth says and what pack.json says."""
+    slugs = {project["id"]: project["slug"] for _, _, project, _ in mods if "id" in project}
+    known = {project["slug"] for _, _, project, _ in mods}
+    return {project["slug"]: {slugs[d["project_id"]] for d in version.get("dependencies", []) if d["dependency_type"] == "required" and d["project_id"] in slugs}
+            | known.intersection(mod.get("needs", [])) for mod, _, project, version in mods}
+
+
+def check_off(mods):
+    """Stops the build if a mod that starts switched on needs one that starts switched off, because it would not start."""
+    off = {project["slug"] for mod, _, project, _ in mods if mod.get("off")}
+    needs = requirements(mods)
+    for mod, _, project, _ in mods:
+        slug = project["slug"]
+        if mod.get("off") and mod.get("nested"):
+            sys.exit(f"{slug} is inside the helper mod, so it can't be \"off\"")
+        if not mod.get("off") and needs[slug] & off:
+            sys.exit(f"{slug} is not \"off\", but it needs {', '.join(sorted(needs[slug] & off))}, which is; "
+                     f"take \"off\" away from it, or mark {slug} \"off\" as well")
 
 
 def entries(release, mods):
     """The mods as the helper mod reads them: what each file is and needs, and where to download it."""
-    slugs = {project["id"]: project["slug"] for _, _, project, _ in mods if "id" in project}
-    known = {project["slug"] for _, _, project, _ in mods}
+    requires = requirements(mods)
     result = []
     for mod, path, project, version in mods:
-        needs = {slugs[d["project_id"]] for d in version.get("dependencies", []) if d["dependency_type"] == "required" and d["project_id"] in slugs}
-        needs |= known.intersection(mod.get("needs", []))
+        needs = requires[project["slug"]]
         file = modrinth_file(path, version)
         url = file["url"] if file else f"{RELEASES}files-{release}/{urllib.parse.quote(shown(path))}"
         if file and not url.startswith(CDN):
             sys.exit(f"{mod['slug']} is not on Modrinth's own server: {url}")
-        result.append(entry(project["slug"], shown(path), path, url, project["title"], mod["why"], mod.get("group"), needs, mod.get("download")))
+        result.append(entry(project["slug"], shown(path), path, url, project["title"], mod["why"], mod.get("group"), needs, mod.get("download"),
+                            mod.get("off", False)))
     return result
 
 
@@ -168,13 +197,13 @@ def write_helper(helper, target, files, nested, included=()):
 def profile(target, title, loader, release, helper, mods):
     """Writes a Modrinth pack: launchers install the game, the loader and the mods from it, straight from Modrinth."""
     pack, properties = load(), dict(re.findall(r"^(\w+)=(.+)$", (ROOT / "gradle.properties").read_text(), re.M))
-    files, own = [], [helper]
+    files, own = [], []
     for mod, path, _, version in mods:
         file = modrinth_file(path, version)
         if not file:
-            own.append(path)
+            own.append((mod, path))
             continue
-        files.append({"path": f"{folder_of(shown(path))}/{shown(path)}", "hashes": {k: file["hashes"][k] for k in ("sha1", "sha512")},
+        files.append({"path": f"{folder_of(shown(path))}/{launcher_name(mod, path)}", "hashes": {k: file["hashes"][k] for k in ("sha1", "sha512")},
                       "env": {"client": "required", "server": "unsupported"}, "downloads": [file["url"]], "fileSize": file["size"]})
     needs = {"minecraft": pack["minecraft"], **({"fabric-loader": properties["loader_version"]} if loader == "fabric"
                                                 else {"neoforge": properties["neoforge_version"]})}
@@ -182,8 +211,9 @@ def profile(target, title, loader, release, helper, mods):
              "summary": f"The Agartha pack for {title}", "files": files, "dependencies": needs}
     with zipfile.ZipFile(target, "w") as out:
         add(out, "modrinth.index.json", json.dumps(index, indent=2))
-        for path in own:
-            add(out, f"overrides/mods/{shown(path)}", path.read_bytes(), zipfile.ZIP_STORED)
+        add(out, f"overrides/mods/{helper.name}", helper.read_bytes(), zipfile.ZIP_STORED)
+        for mod, path in own:
+            add(out, f"overrides/{folder_of(shown(path))}/{launcher_name(mod, path)}", path.read_bytes(), zipfile.ZIP_STORED)
 
 
 INSTALL = """Agartha pack {release} for {title}, Minecraft {minecraft}
@@ -257,8 +287,8 @@ def build(dist, release, mods):
             guide = INSTALL.format(release=release, title=title, minecraft=load()["minecraft"], site=SITES[loader])
             add(out, "HOW TO INSTALL.txt", guide.replace("\n", "\r\n"))
             add(out, f"mods/{helper.name}", helper.read_bytes(), zipfile.ZIP_STORED)
-            for _, path, _, _ in copied:
-                add(out, f"{folder_of(shown(path))}/{shown(path)}", path.read_bytes(), zipfile.ZIP_STORED)
+            for mod, path, _, _ in copied:
+                add(out, f"{folder_of(shown(path))}/{launcher_name(mod, path)}", path.read_bytes(), zipfile.ZIP_STORED)
             add(out, f"launcher/{launcher.name}", launcher.read_bytes(), zipfile.ZIP_STORED)
             add(out, "CREDITS.md", credits)
     shutil.copy(ROOT / f"plugin/build/libs/AgarthaPack-{release}.jar", extras / f"AgarthaPack-plugin-{release}.jar")
@@ -300,7 +330,7 @@ def gradle(*args):
 
 def command_list(_):
     for mod in load()["mods"]:
-        flags = ["from Modrinth only"] * ("download" in mod) + ["inside the helper mod"] * ("nested" in mod) + [f"{LOADERS[l]} only" for l in LOADERS if set(LOADERS) & set(mod) == {l}]
+        flags = ["from Modrinth only"] * ("download" in mod) + ["inside the helper mod"] * ("nested" in mod) + ["off at first"] * bool(mod.get("off")) + [f"{LOADERS[l]} only" for l in LOADERS if set(LOADERS) & set(mod) == {l}]
         flags = ", ".join(flags)
         print(f"{mod['slug']:28} {mod['why']}{'  [' + flags + ']' if flags else ''}")
 
@@ -393,10 +423,14 @@ def command_build(_):
                               "source_url": "https://github.com/akippnn/agartha-pack/tree/main/imageframe-neoforge"},
                              {"version_number": release}))
     for mod in load()["mods"]:
+        if mod.get("off", True) is not True:
+            sys.exit(f"{mod['slug']}: \"off\" can only be true")
         if mod.get("download", "modrinth") != "modrinth":
             sys.exit(f"{mod['slug']}: \"download\" can only be \"modrinth\"")
         if mod.get("download") and (mod.get("patch") or mod.get("nested")):
             sys.exit(f"{mod['slug']} is only for download from Modrinth, so it can't be patched or nested")
+    for loader in LOADERS:
+        check_off(mods[loader])
     build(DIST / "public", release, mods)
     check_licences(DIST, mods)
 
