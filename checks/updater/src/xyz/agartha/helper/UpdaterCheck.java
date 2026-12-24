@@ -660,6 +660,14 @@ public class UpdaterCheck {
 		ok(asked.equals(List.of("/list")), "nothing downloaded, so no internet needed for the files: " + asked);
 		ou = session();
 		ok(ou.isOff(oi1.name()) && !ou.isOff(oi2.name()), "screen sees them as they are");
+		fresh("settings of other mods");
+		Path own = Files.createDirectories(dir.resolve("config/subtle_effects")).resolve("general.toml");
+		Files.writeString(own, "mine");
+		Settings.writeMissing(dir.resolve("config"));
+		ok(Files.readString(own).equals("mine"), "the player's file stays");
+		ok(Files.readString(dir.resolve("config/subtle_effects/entities.toml")).contains("splashEffects = false"), "a missing file is written");
+		ok(Files.readString(dir.resolve("config/visuality.json")).contains("\"enabled\": false"), "one outside a folder too");
+
 		System.out.println(oks + " ok, " + fails + " failed");
 		System.exit(fails);
 	}

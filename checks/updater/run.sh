@@ -15,5 +15,5 @@ libs="$gson:$slf4j"
 rm -rf "$1"
 mkdir -p "$1/c" "$1/root" "$1/res"
 C=common/src/xyz/agartha/helper
-"${JAVA_BIN}javac" -d "$1/c" -cp "$libs" $C/PackList.java $C/ModList.java $C/Updater.java $C/EarlyUpdate.java $C/AgarthaUpdate.java $C/ModSwitch.java $C/Download.java $C/Update[UTW]*.java checks/updater/src/xyz/agartha/helper/*.java
-"${JAVA_BIN}java" -cp "$1/c:$1/res:$libs" xyz.agartha.helper.UpdaterCheck "$1/root" "$1/c" "$1/res"
+"${JAVA_BIN}javac" -d "$1/c" -cp "$libs" $C/PackList.java $C/ModList.java $C/Updater.java $C/EarlyUpdate.java $C/Settings.java $C/AgarthaUpdate.java $C/ModSwitch.java $C/Download.java $C/Update[UTW]*.java checks/updater/src/xyz/agartha/helper/*.java
+"${JAVA_BIN}java" -cp "$1/c:$1/res:common/resources:$libs" xyz.agartha.helper.UpdaterCheck "$1/root" "$1/c" "$1/res"
