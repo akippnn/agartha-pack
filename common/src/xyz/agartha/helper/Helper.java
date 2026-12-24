@@ -56,6 +56,8 @@ public final class Helper {
 	private final Loader loader;
 	private final PlayerList playerList = new PlayerList();
 	private boolean helloSent;
+	/** The link of the running join or game, until it closes. */
+	private Link link;
 	private boolean started;
 	private boolean welcomePending;
 	private int tipTicks;
@@ -82,6 +84,10 @@ public final class Helper {
 			welcomePending = false;
 			welcomed();
 			client.gui.setScreen(new WelcomeScreen(this, title));
+		}
+		if (link != null && link.isClosed()) {
+			if (link.failure() != null) toast("Lost the connection to Agartha", link.failure());
+			link = null;
 		}
 		boolean pressed = false;
 		while (menuKey.consumeClick()) pressed = true;
@@ -207,8 +213,7 @@ public final class Helper {
 				// The full menu replaces the server's plain main panel, which /menu still sends.
 				client.gui.setScreen("main".equals(json.get("id").getAsString()) ? new MenuScreen(this) : new PanelScreen(loader, json));
 			} else if (wire.type() == Wire.NOTICE) {
-				SystemToast.addOrUpdate(client.gui.toastManager(), NOTICE_TOAST,
-					Component.literal(json.get("title").getAsString()), Component.literal(json.get("text").getAsString()));
+				toast(json.get("title").getAsString(), json.get("text").getAsString());
 			} else if (wire.type() == Wire.ROUTES) {
 				saveRoutes(json);
 			} else if (wire.type() == Wire.DANCE) {
@@ -217,6 +222,10 @@ public final class Helper {
 		} catch (RuntimeException e) {
 			LOGGER.warn("Ignored a malformed message from the server", e);
 		}
+	}
+
+	void toast(String title, String text) {
+		SystemToast.addOrUpdate(Minecraft.getInstance().gui.toastManager(), NOTICE_TOAST, Component.literal(title), Component.literal(text));
 	}
 
 	/**
@@ -276,6 +285,7 @@ public final class Helper {
 
 	/** Joins through a link. The game still sees the usual address, so what it remembers for the server stays the same. */
 	void connect(Screen parent, Link link) {
+		this.link = link;
 		connect(parent, address(), ServerAddress.parseString("127.0.0.1:" + link.port()));
 	}
 

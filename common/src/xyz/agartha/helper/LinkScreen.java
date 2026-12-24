@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -66,7 +67,9 @@ final class LinkScreen extends BoxScreen {
 		for (Path path : opened.values()) if (Link.works(path)) fastest = Math.min(fastest, path.rtt());
 		if (fastest == Integer.MAX_VALUE) {
 			if (routes.stream().allMatch(this::isOver)) {
-				finish();
+				finish().values().forEach(Path::close);
+				helper.toast("Trying without route switching", routes.stream()
+					.map(route -> route.name() + ": " + failed.getOrDefault(route, "no answer")).collect(Collectors.joining(", ")));
 				helper.joinPlainly(parent);
 			}
 			return;

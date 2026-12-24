@@ -8,8 +8,10 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.security.SecureRandom;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,6 +44,9 @@ final class Link {
 	private final long high, low;
 	private final Map<Route, Path> paths = new HashMap<>();
 	private final Map<Route, Long> notBefore = new HashMap<>();
+	/** Routes over which the gate would not carry this connection. */
+	private final Set<Route> refused = new HashSet<>();
+	private volatile String failure;
 	private Socket game;
 
 	/** Bytes from the game that the gate has not confirmed: positions confirmed to written, at position % WINDOW. */
@@ -71,7 +76,8 @@ final class Link {
 		SecureRandom random = new SecureRandom();
 		high = random.nextLong();
 		low = random.nextLong();
-		door = new ServerSocket(0, 1, InetAddress.getLoopbackAddress());
+		// The address the game is told to connect to. The loopback address Java picks can be ::1.
+		door = new ServerSocket(0, 1, InetAddress.getByAddress(new byte[] {127, 0, 0, 1}));
 		door.setSoTimeout(30_000);
 		Thread.ofVirtual().name("agartha-link").start(() -> run(first));
 	}
@@ -95,6 +101,11 @@ final class Link {
 
 	long received() {
 		return received;
+	}
+
+	/** Why the link gave up, in words for the player, or null if it did not. */
+	String failure() {
+		return failure;
 	}
 
 	private void run(Route first) {
@@ -124,7 +135,7 @@ final class Link {
 		for (Route route : routes) {
 			Path path = paths.get(route);
 			if (path != null && path != active && path.silence() > 2 * DEAD_MS) path.close();
-			if ((path == null || !path.isOpen()) && now >= notBefore.getOrDefault(route, 0L)) {
+			if ((path == null || !path.isOpen()) && !refused.contains(route) && now >= notBefore.getOrDefault(route, 0L)) {
 				notBefore.put(route, now + 15_000_000_000L);
 				Thread.ofVirtual().name("agartha-path-open").start(() -> reopen(route));
 			}
@@ -163,7 +174,15 @@ final class Link {
 		}
 		if (next == null) next = fastest();
 		if (next != null) use(next);
-		else if (now - withoutPath > GIVE_UP_MS * 1_000_000L) close();
+		else if (now - withoutPath > GIVE_UP_MS * 1_000_000L) fail("No route to Agartha answered for " + GIVE_UP_MS / 1000 + " seconds.");
+	}
+
+	private void fail(String why) {
+		if (closed) return;
+		if (!refused.isEmpty()) why += " Refused over " + String.join(", ", refused.stream().map(Route::name).toList()) + ".";
+		failure = why;
+		LOGGER.warn(why);
+		close();
 	}
 
 	private boolean usable(Path path) {
@@ -230,9 +249,16 @@ final class Link {
 
 	synchronized void attached(Path path, boolean accepted, long count) {
 		if (path != active) return;
-		if (!accepted || count < confirmed || count > written) {
-			LOGGER.warn("The server does not know this connection any more");
-			close();
+		if (!accepted) {
+			// Each route shows the gate a different address, so another one may still be accepted.
+			LOGGER.warn("The server refused this connection over {}", path.route.name());
+			refused.add(path.route);
+			path.close();
+			if (refused.containsAll(routes)) fail("The server did not accept this connection.");
+			return;
+		}
+		if (count < confirmed || count > written) {
+			fail("The server lost this connection over " + path.route.name() + ".");
 			return;
 		}
 		confirmed = sent = count;
