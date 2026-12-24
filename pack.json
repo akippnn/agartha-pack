@@ -62,12 +62,6 @@
       "group": "Inventory and menus"
     },
     {
-      "slug": "fallingleaves",
-      "why": "Falling leaves",
-      "fabric": "mIFsev2F",
-      "group": "World effects"
-    },
-    {
       "slug": "visuality",
       "why": "Extra particles",
       "fabric": "uSsqGbKU",
@@ -139,12 +133,6 @@
       "fabric": "xJjSbwkN",
       "neoforge": "ad9O6z5s",
       "group": "Emotes and skins"
-    },
-    {
-      "slug": "falling-leaves-plus",
-      "why": "Falling leaves",
-      "neoforge": "QtTRBple",
-      "group": "World effects"
     },
     {
       "slug": "forge-config-api-port",
@@ -464,7 +452,7 @@
     },
     {
       "slug": "baguettelib",
-      "why": "Needed by Particular \u2728 Reforged",
+      "why": "Needed by Particular ✨ Reforged",
       "fabric": "92IBVUV2",
       "neoforge": "6KYyVRCm"
     },
