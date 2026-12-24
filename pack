@@ -7,7 +7,7 @@
   ./pack remove SLUG
   ./pack update                     move every mod to its newest version; forks stay, but a note says when the original has caught up
   ./pack fork SLUG                  take the newest release of our fork of a mod into pack.json
-  ./pack check                      run the tests of the fork commands, of the update at the start of the game and of the link
+  ./pack check                      run the tests of the fork commands, of the update at the start of the game, of the link and of the server plugins
   ./pack release 1.1.0              set the pack version
   ./pack build                      compile and write dist/public, and the files for launchers and the server to dist/public-extras
   ./pack test [HOST:PORT]           build, then open the game with the Fabric files
@@ -26,12 +26,16 @@ is null means the fork has no build for that loader.
 The plugins of a server are in server.json, each with its version on Modrinth and its checksum. "plugin" is the name in its
 plugin.yml, by which an older file is found. Our own plugin is built and comes along. Stop the server before you change
 its plugins, because it does not read them again while it runs.
+Plugins that are not for this public repository go in server.local.json beside server.json, which git ignores. It is a list
+like that one, but each entry has "plugin", "why" and "file": the path of a jar on this computer, counted from the folder of the
+list if it is relative.
 """
 import argparse, hashlib, io, json, os, pathlib, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CACHE, DIST, PACK = ROOT / "build" / "mods", ROOT / "dist", ROOT / "pack.json"
 SERVER = ROOT / "server.json"
+SERVER_LOCAL = ROOT / "server.local.json"
 LOADERS = {"fabric": "Fabric", "neoforge": "NeoForge"}
 ANY_LOADER = {"minecraft", "iris"}  # how Modrinth marks resource packs and shaders
 # Licences that clearly allow sharing copies. Players download mods under any other licence from Modrinth.
@@ -551,7 +555,8 @@ def command_fork(args):
 
 
 def command_check(_):
-    """Runs the tests that need no network and no game: the fork commands, the update at the start of the game and the link."""
+    """Runs the tests that need no network and no game: the fork commands, the update at the start of the game, the link and
+    the plugins of a server."""
     run = lambda *command: subprocess.run(command, cwd=ROOT, env=java_env(), check=True)
     run(sys.executable, "-B", "checks/forks.py")
     work = str(ROOT / "build" / "updater-check")
@@ -643,28 +648,55 @@ def install_plugin(path, folder, installed):
             old.unlink()
 
 
+def local_plugins(listing):
+    """The plugins of server.local.json, each with its jar as "path" and that jar's checksum. Stops if a jar is not there or
+    is another plugin."""
+    plugins = json.loads(listing.read_text())["plugins"]
+    for plugin in plugins:
+        path = listing.parent / pathlib.Path(plugin["file"]).expanduser()
+        if not path.is_file():
+            sys.exit(f"{listing.name}: there is no file {path} for {plugin['plugin']}")
+        if plugin_name(path) != plugin["plugin"]:
+            sys.exit(f"{listing.name}: {path} is {plugin_name(path) or 'not a plugin'}, not {plugin['plugin']}")
+        plugin.update(path=path, sha512=hashlib.sha512(path.read_bytes()).hexdigest())
+    return plugins
+
+
+def put_plugins(plugins, source, installed, folder, check):
+    """Installs each plugin that is not already there, or with check only says so. source(plugin) returns the jar to install.
+    Returns how many are missing or differ and were left that way."""
+    problems = 0
+    for plugin in plugins:
+        files = installed.get(plugin["plugin"], [])
+        if len(files) == 1 and hashlib.sha512(files[0].read_bytes()).hexdigest() == plugin["sha512"]:
+            print(f"ok        {plugin['plugin']}")
+            continue
+        state = "differs" if files else "missing"
+        if check:
+            problems += 1
+        else:
+            install_plugin(source(plugin), folder_made(folder), files)
+            state = "replaced" if files else "added"
+        print(f"{state:<9} {plugin['plugin']}: {plugin['why']}")
+    return problems
+
+
 def command_server(args):
     folder = pathlib.Path(args.folder).expanduser()
     if folder.name != "plugins":
         folder = folder / "plugins"
     if not folder.parent.is_dir():
         sys.exit(f"there is no folder {folder.parent}")
+    # Read first, so that a mistake in the local list stops the command before it changes anything.
+    local = local_plugins(SERVER_LOCAL) if SERVER_LOCAL.exists() else None
     installed = {}
     for jar in sorted(folder.glob("*.jar")):
         installed.setdefault(plugin_name(jar), []).append(jar)
-    problems = 0
-    for plugin in json.loads(SERVER.read_text())["plugins"]:
-        files = installed.get(plugin["plugin"], [])
-        if len(files) == 1 and hashlib.sha512(files[0].read_bytes()).hexdigest() == plugin["sha512"]:
-            print(f"ok        {plugin['plugin']}")
-            continue
-        state = "differs" if files else "missing"
-        if args.check:
-            problems += 1
-        else:
-            install_plugin(download_plugin(plugin), folder_made(folder), files)
-            state = "replaced" if files else "added"
-        print(f"{state:<9} {plugin['plugin']}: {plugin['why']}")
+    problems = put_plugins(json.loads(SERVER.read_text())["plugins"], download_plugin, installed, folder, args.check)
+    if local is not None:
+        problems += put_plugins(local, lambda plugin: plugin["path"], installed, folder, args.check)
+    elif args.check:
+        print(f"no {SERVER_LOCAL.name}, so only the plugins of {SERVER.name} are checked")
     ours = installed.get("AgarthaPack", [])
     if args.check:
         problems += not ours
