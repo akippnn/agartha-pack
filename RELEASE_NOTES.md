@@ -1,10 +1,8 @@
-**New in 1.3.0**
-- You only need one small file. Start the game, click "Download mods", and it gets all the mods by itself.
-- Updates come by themselves too. Click "Update ready" on the title screen when you want them. Mods you switched off or deleted stay that way.
-- Switch mods on and off with "Agartha mods" on the title screen.
-- The first start only shows a short welcome with one button. After you join, a line above the hotbar tells you the key for the Agartha menu.
-- The game picks the best connection to the server by itself and changes to another one while you play if it gets bad.
-- New player list on Tab with faces and 3D skins.
-- Sort inventories and chests, drag and scroll items with the mouse, see what is in a shulker box, and read what enchantments do.
-- Search in the key binds.
-- Less work for your computer: Dynamic FPS, BadOptimizations and Cull Leaves.
+**New in 1.4.0**
+- Updates now happen before Minecraft opens. When a new version is out, a small Agartha window lists every new, updated and removed mod and lets you update or skip for now.
+- Resource packs and shaders are now included and managed by Agartha. Our resource packs stay out of Minecraft's own pack picker and sit below any pack you choose yourself.
+- Switch Game textures, Resource packs and Shaders on or off from "Agartha mods" with **Apply**, without restarting. Categories with mods show **Restart required**.
+- Dance wheel and full list of dances, plus a new pack icon and coloured Join button.
+- Visuals, animations and performance: Sodium, Iris, Complementary Reimagined / Photon / I Like Vanilla shaders, Entity Culling, More Culling, AsyncParticles, LambDynamicLights, Fresh Animations (including Player Extension), Particular Reforged, Subtle Effects, Wakes Reforged, Not Enough Animations, and our 26.4 builds of FastQuit, Fabrishot, Effectual, Smooth Swapping (fast exponential curve) and CameraOverhaul.
+- Starting settings keep each particle effect to one mod only without overwriting your own settings.
+- Players with an older pack now see the warning dialog right away with instructions for their version before disconnecting after 15 seconds.
