@@ -407,7 +407,7 @@ def command_release(args):
         sys.exit("use numbers, like 1.1.0")
     path = ROOT / "gradle.properties"
     path.write_text(re.sub(r"^version=.*$", f"version={args.version}", path.read_text(), flags=re.M))
-    print(f"pack version {args.version}; after sharing it, set latest-version in plugins/AgarthaPack/config.yml")
+    print(f"pack version {args.version}; after sharing it, put the new plugin on the server")
 
 
 def command_build(_):
