@@ -148,7 +148,8 @@
     },
     {
       "slug": "forge-config-api-port",
-      "why": "Needed by Falling Leaves Plus",
+      "why": "Needed by Falling Leaves Plus, Particular Reforged and Wakes Reforged",
+      "fabric": "m3XFVcWH",
       "neoforge": "aNtqkTsL"
     },
     {
