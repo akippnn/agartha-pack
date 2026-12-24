@@ -126,7 +126,7 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		getLogger().info(player.getName() + " has pack " + version);
 		if (prompted.remove(player.getUniqueId())) player.closeDialog();
 		sendRoutes(player);
-		String latest = getConfig().getString("latest-version", "0.0");
+		String latest = version("latest-version");
 		if (compare(version, latest) < 0 && !tooOld(version)) {
 			getServer().getScheduler().runTaskLater(this, () -> {
 				notice(player, "Pack update " + latest, "Open /menu to get it.");
@@ -157,8 +157,14 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		String version = versions.get(player.getUniqueId());
 		if (version != null && !tooOld(version)) return;
 		player.kick(Component.text(version == null ? "This server needs the Agartha pack." : "Your Agartha pack is " + version + ". This server needs " + minimum() + " or newer.", NamedTextColor.AQUA)
-			.append(Component.text("\n\n" + (version == null ? missingHelp(player) : "Restart the game to update it."), NamedTextColor.WHITE))
+			.append(Component.text("\n\n" + (version == null ? missingHelp(player) : updateHelp(version)), NamedTextColor.WHITE))
 			.append(Component.text("\n\nYou can also download it here:\n" + getConfig().getString("release-url"), NamedTextColor.WHITE)));
+	}
+
+	/** Packs before 1.3 can't update themselves. */
+	private static String updateHelp(String version) {
+		return compare(version, "1.3") >= 0 ? "Restart the game to update it."
+			: "This version can't update itself. Delete the files that start with Agartha from your mods folder and put the new file there. After that, it updates by itself.";
 	}
 
 	private boolean tooOld(String version) {
@@ -167,7 +173,12 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 
 	/** The oldest pack that may play. By default this plugin's version: a pack works with older servers, but not with newer ones. */
 	private String minimum() {
-		String set = getConfig().getString("minimum-version", "server");
+		return version("minimum-version");
+	}
+
+	/** A version from the config, or this plugin's own version if it says "server" or nothing. */
+	private String version(String key) {
+		String set = getConfig().getString(key, "server");
 		return set.matches("[0-9]{1,4}(\\.[0-9]{1,4}){1,3}") ? set : getPluginMeta().getVersion();
 	}
 
@@ -234,7 +245,7 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 			.replace("{tps}", String.format("%.1f", Math.min(20, Bukkit.getTPS()[0])))
 			.replace("{ping}", Integer.toString(player.getPing()))
 			.replace("{version}", versions.getOrDefault(player.getUniqueId(), "none"))
-			.replace("{latest}", getConfig().getString("latest-version", "?"));
+			.replace("{latest}", version("latest-version"));
 	}
 
 	private Component link() {
@@ -264,7 +275,7 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		if (args.length == 0) return false;
 		switch (args[0]) {
 			case "status" -> {
-				sender.sendMessage("required: " + getConfig().getBoolean("require") + ", minimum: " + minimum() + ", latest: " + getConfig().getString("latest-version"));
+				sender.sendMessage("required: " + getConfig().getBoolean("require") + ", minimum: " + minimum() + ", latest: " + version("latest-version"));
 				for (Player player : Bukkit.getOnlinePlayers()) sender.sendMessage(player.getName() + ": " + versions.getOrDefault(player.getUniqueId(), "no pack"));
 			}
 			case "require" -> {

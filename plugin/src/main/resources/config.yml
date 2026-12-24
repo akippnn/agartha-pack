@@ -4,8 +4,8 @@ require: false
 grace-seconds: 30
 # Players with an older pack can't stay. "server" is the version of this plugin; newer packs always work.
 minimum-version: 'server'
-# Players with an older pack see an update notice.
-latest-version: '1.0.0'
+# Players with an older pack see an update notice. "server" as above, so neither line needs a change for a new version.
+latest-version: 'server'
 release-url: 'https://github.com/akippnn/agartha-pack/releases/latest'
 
 # Other addresses of this server, at most 3. "Join Agartha" tests them next to the Tailscale address and uses the fastest.
