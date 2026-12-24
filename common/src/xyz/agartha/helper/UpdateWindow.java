@@ -244,6 +244,7 @@ public final class UpdateWindow extends WindowAdapter implements UpdateUi {
 
 	private static void show(JButton button, String text) {
 		button.setText(text);
+		button.setEnabled(true);
 		button.setVisible(true);
 	}
 
