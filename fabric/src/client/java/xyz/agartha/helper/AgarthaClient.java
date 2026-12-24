@@ -17,6 +17,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Connects the shared {@link Helper} to Fabric. */
 public final class AgarthaClient implements ClientModInitializer, Loader {
@@ -25,9 +26,12 @@ public final class AgarthaClient implements ClientModInitializer, Loader {
 		Helper helper = new Helper(this);
 		PayloadTypeRegistry.serverboundPlay().register(Wire.HELLO, Wire.codec(Wire.HELLO));
 		PayloadTypeRegistry.serverboundPlay().register(Wire.CLICK, Wire.codec(Wire.CLICK));
+		PayloadTypeRegistry.serverboundPlay().register(Wire.PREVIEW, Wire.codec(Wire.PREVIEW));
 		PayloadTypeRegistry.clientboundPlay().register(Wire.PANEL, Wire.codec(Wire.PANEL));
 		PayloadTypeRegistry.clientboundPlay().register(Wire.NOTICE, Wire.codec(Wire.NOTICE));
 		PayloadTypeRegistry.clientboundPlay().register(Wire.ROUTES, Wire.codec(Wire.ROUTES));
+		PayloadTypeRegistry.clientboundPlay().register(Wire.DANCE, Wire.codec(Wire.DANCE));
+		ClientPlayNetworking.registerGlobalReceiver(Wire.DANCE, (wire, context) -> helper.receive(wire));
 		ClientPlayNetworking.registerGlobalReceiver(Wire.PANEL, (wire, context) -> helper.receive(wire));
 		ClientPlayNetworking.registerGlobalReceiver(Wire.NOTICE, (wire, context) -> helper.receive(wire));
 		ClientPlayNetworking.registerGlobalReceiver(Wire.ROUTES, (wire, context) -> helper.receive(wire));
@@ -75,8 +79,8 @@ public final class AgarthaClient implements ClientModInitializer, Loader {
 	}
 
 	@Override
-	public boolean serverListens() {
-		return ClientPlayNetworking.canSend(Wire.HELLO);
+	public boolean serverListens(CustomPacketPayload.Type<Wire> channel) {
+		return ClientPlayNetworking.canSend(channel);
 	}
 
 	@Override

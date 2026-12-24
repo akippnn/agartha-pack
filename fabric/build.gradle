@@ -3,10 +3,17 @@ plugins {
 }
 base { archivesName = 'agartha-helper' }
 loom { splitEnvironmentSourceSets(); mods { "agartha" { sourceSet sourceSets.main; sourceSet sourceSets.client } } }
+repositories { exclusiveContent {
+	forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+	filter { includeGroup 'maven.modrinth' }
+} }
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// The dance wheel shows Emotecraft's figure. These are the versions in pack.json.
+	compileOnly("maven.modrinth:emotecraft:T9OIqPwN") { transitive = false }
+	compileOnly("maven.modrinth:player-animation-library:akwsPdPB") { transitive = false }
 }
 sourceSets.client.java.srcDir '../common/src'
 sourceSets.main.resources.srcDir '../common/resources'
