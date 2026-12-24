@@ -616,7 +616,7 @@ public class UpdaterCheck {
 		ok(go(), "program");
 		ok(log().contains("Updating Agartha: 7 new mods"), "summary");
 		has("off ones are off at once, the library of an off mod too", "agartha-1.0.0.jar", "olib-1.jar", "oalpha-1.jar", "obeta-1.jar.disabled", "oxeno-1.jar", "olib2-1.jar.disabled", "ocolour-1.jar.disabled");
-		ok(Files.exists(dir.resolve("resourcepacks/" + oz1.name() + ".disabled")) && !Files.exists(dir.resolve("resourcepacks/" + oz1.name())), "resource pack is in resourcepacks as .disabled");
+		ok(Files.exists(dir.resolve("agartha-packs/" + oz1.name() + ".disabled")) && !Files.exists(dir.resolve("agartha-packs/" + oz1.name())), "resource pack is in resourcepacks as .disabled");
 		Updater ou = session();
 		ok(!ou.early(), "then nothing");
 		ou = session();
@@ -629,14 +629,14 @@ public class UpdaterCheck {
 		ok(ml.isOn(oc1) && ml.isOn(ol2) && ml.changed(), "one click: it and its library go on");
 		System.out.println("update of a player who switched them on");
 		Files.move(mods().resolve(ob1.name() + ".disabled"), mods().resolve(ob1.name()));
-		Files.move(dir.resolve("resourcepacks/" + oz1.name() + ".disabled"), dir.resolve("resourcepacks/" + oz1.name()));
+		Files.move(dir.resolve("agartha-packs/" + oz1.name() + ".disabled"), dir.resolve("agartha-packs/" + oz1.name()));
 		PackList.Entry ob2 = off(mod("obeta", "2", "G")), oz2 = off(zip("opack", "2", "P")), oa2 = off(mod("oalpha", "2", "G", "olib"));
 		list("1.1.0", self("1.1.0"), ol1, oa2, ob2, oz2, ox1, ol2, oc1);
 		ok(go(), "program");
 		ok(log().contains("Updating Agartha: 3 updated mods"), "summary");
 		helperVersion = "1.1.0";
 		has("on stays on, also with off in the list", "agartha-1.1.0.jar", "olib-1.jar", "oalpha-2.jar", "obeta-2.jar", "oxeno-1.jar", "olib2-1.jar.disabled", "ocolour-1.jar.disabled");
-		ok(Files.exists(dir.resolve("resourcepacks/" + oz2.name())) && !Files.exists(dir.resolve("resourcepacks/" + oz2.name() + ".disabled")), "resource pack the player switched on stays on");
+		ok(Files.exists(dir.resolve("agartha-packs/" + oz2.name())) && !Files.exists(dir.resolve("agartha-packs/" + oz2.name() + ".disabled")), "resource pack the player switched on stays on");
 		ok(!go(), "then nothing");
 		System.out.println("a mod the player deleted stays away, also if it starts off");
 		Files.delete(mods().resolve(ob2.name()));
