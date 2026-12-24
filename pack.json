@@ -576,11 +576,51 @@
       "group": "Speed"
     },
     {
+      "slug": "fastquit",
+      "why": "Leaves a world at once and saves it in the background",
+      "group": "Speed",
+      "fork": {
+        "repo": "akippnn/FastQuit",
+        "tag": "agartha-3.1.5-agartha.mc26.4",
+        "original": "https://modrinth.com/mod/fastquit",
+        "title": "FastQuit",
+        "licence": "MIT",
+        "version": "3.1.5",
+        "needs": [
+          "cloth-config"
+        ]
+      },
+      "fabric": {
+        "file": "fastquit-3.1.5+agartha.mc26.4.jar",
+        "sha512": "e19993e26dd92a1ea5160b8fffef778fa0b0eec5fab8ad3ac2369c65a0c610b9bd2da0d2cd57038a55e2480fd3ba114f5ac6f2d363186ad47d697400dbe1ceee"
+      },
+      "neoforge": null
+    },
+    {
       "slug": "cubes-without-borders",
       "why": "Borderless fullscreen window",
       "fabric": "CGyl1P7E",
       "neoforge": "CGyl1P7E",
       "group": "Inventory and menus"
+    },
+    {
+      "slug": "fabrishot",
+      "why": "Large screenshots",
+      "group": "Inventory and menus",
+      "fork": {
+        "repo": "akippnn/fabrishot",
+        "tag": "agartha-1.19.0-agartha",
+        "original": "https://modrinth.com/mod/fabrishot",
+        "title": "Fabrishot",
+        "licence": "MIT",
+        "version": "1.19.0",
+        "needs": []
+      },
+      "fabric": {
+        "file": "fabrishot-1.19.0+agartha.jar",
+        "sha512": "601a659e72b5d0666de371dbb14f0681e4a0734b994d9c790442f01a51ac87d74de7236c7c2e5fe69cbb03599281b72b09e11e81406da6e52400cd72dd7556c6"
+      },
+      "neoforge": null
     },
     {
       "slug": "wakes-reforged",
