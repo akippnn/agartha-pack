@@ -58,7 +58,7 @@ final class ModsScreen extends BoxScreen {
 	private void save() {
 		try {
 			if (!mods.needsRestart()) {
-				mods.applyNow();
+				ResourcePacks.change(helper.updater, mods.switches());
 				ModsScreen again = new ModsScreen(helper, parent, ModList.load(helper.updater));
 				again.scroll = scroll;
 				minecraft.gui.setScreen(again);

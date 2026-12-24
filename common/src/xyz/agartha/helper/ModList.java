@@ -1,7 +1,6 @@
 package xyz.agartha.helper;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -84,23 +83,18 @@ final class ModList {
 		return file.name().endsWith(".jar");
 	}
 
-	/** Switches everything while the game runs. Only for changes without {@link #needsRestart()}. */
-	void applyNow() {
+	/** What the player changed so far: file names and whether they are to be on. */
+	Map<String, Boolean> switches() {
 		Map<String, Boolean> switches = new HashMap<>();
 		for (PackList.Entry file : mods) {
 			boolean isOff = off.contains(file.id());
 			if (isOff != offBefore.contains(file.id())) switches.put(file.name(), !isOff);
 		}
-		ResourcePacks.change(updater, switches);
+		return switches;
 	}
 
 	/** Has the files renamed as soon as the game has closed. */
 	void applyAfterExit() throws IOException {
-		List<String> switches = new ArrayList<>();
-		for (PackList.Entry mod : mods) {
-			boolean isOff = off.contains(mod.id());
-			if (isOff != offBefore.contains(mod.id())) switches.add((isOff ? "-" : "+") + mod.name());
-		}
-		updater.launch(switches);
+		updater.launch(switches().entrySet().stream().map(change -> (change.getValue() ? "+" : "-") + change.getKey()).toList());
 	}
 }
