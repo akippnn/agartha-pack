@@ -1,7 +1,7 @@
 {
-  "toggleMod": true,
-  "animationSpeed": 300,
-  "curvePoints": [
+  "toggle_mod": true,
+  "animation_speed": 300,
+  "curve_points": [
     [0.15, 0.58],
     [0.4, 0.88],
     [0.7, 0.98]
