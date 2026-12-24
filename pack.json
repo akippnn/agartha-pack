@@ -363,27 +363,27 @@
       "why": "Shaders",
       "fabric": "nBF8yX1c",
       "neoforge": "dTgx1HLS",
-      "group": "Shaders and skies"
+      "group": "Shader and sky mods"
     },
     {
       "slug": "euphoria-patches",
       "why": "More options for Complementary shaders",
       "fabric": "EvJ02zHJ",
       "neoforge": "F4NUkycu",
-      "group": "Shaders and skies"
+      "group": "Shader and sky mods"
     },
     {
       "slug": "skyboxify",
       "why": "Skies from resource packs",
       "fabric": "CuWCmSA5",
-      "group": "Shaders and skies"
+      "group": "Shader and sky mods"
     },
     {
       "slug": "atmospherics",
       "why": "Fog, clouds and stars for each biome",
       "fabric": "FBQBdafx",
       "download": "modrinth",
-      "group": "Shaders and skies"
+      "group": "Shader and sky mods"
     },
     {
       "slug": "continuity",
@@ -557,7 +557,7 @@
       "fabric": "fokAwHpM",
       "neoforge": "fokAwHpM",
       "download": "modrinth",
-      "group": "Shaders and skies",
+      "group": "Shaders",
       "needs": [
         "iris"
       ]
@@ -620,7 +620,7 @@
       "fabric": "lrndU3YJ",
       "neoforge": "lrndU3YJ",
       "download": "modrinth",
-      "group": "Shaders and skies",
+      "group": "Shaders",
       "needs": [
         "iris"
       ]
@@ -631,7 +631,7 @@
       "fabric": "BnGklH5y",
       "neoforge": "BnGklH5y",
       "download": "modrinth",
-      "group": "Shaders and skies",
+      "group": "Shaders",
       "needs": [
         "iris"
       ]
@@ -642,7 +642,7 @@
       "fabric": "ifftiiBx",
       "neoforge": "ifftiiBx",
       "download": "modrinth",
-      "group": "Resource packs",
+      "group": "Game textures",
       "off": true
     },
     {
@@ -651,7 +651,7 @@
       "fabric": "fVnkBcxY",
       "neoforge": "fVnkBcxY",
       "download": "modrinth",
-      "group": "Resource packs",
+      "group": "Game textures",
       "off": true
     },
     {
@@ -660,7 +660,7 @@
       "fabric": "hduXAYyD",
       "neoforge": "hduXAYyD",
       "download": "modrinth",
-      "group": "Resource packs",
+      "group": "Game textures",
       "needs": [
         "respackopts"
       ]
