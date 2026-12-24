@@ -4,5 +4,5 @@
 	"package": "xyz.agartha.helper.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"injectors": { "defaultRequire": 1 },
-	"client": ["PackRepositoryMixin", "PackSelectionModelMixin"]
+	"client": ["EyeViewMixin", "PackRepositoryMixin", "PackSelectionModelMixin", "SleeperExtractMixin", "SleeperModelMixin"]
 }
