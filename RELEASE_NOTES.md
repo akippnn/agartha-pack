@@ -1,3 +1,7 @@
+**New in 1.4.1.1**
+- "Join Agartha" works on NeoForge again. It ended with "Connection refused" there.
+- If one way to the server turns you away, the game tries the others instead of disconnecting, and tells you why when none works.
+
 **New in 1.4.1**
 - The updater notices when most of the Agartha mods are gone and offers to download them again. In 1.4.0 they could stay missing after you deleted the old Agartha files, and with them emotes, voice chat and animations.
 - The update window also opens on NeoForge now.
