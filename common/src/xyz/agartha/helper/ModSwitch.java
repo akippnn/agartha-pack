@@ -15,8 +15,8 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Renames and replaces mod files after the game has closed. A program of its own, so it uses nothing but Java itself
- * and has no other classes, not even inner ones.
+ * Renames and replaces mod files after the game has closed. It is part of the update program, which runs from a copy
+ * of a few classes, so it uses nothing but Java itself and no inner classes.
  * Arguments: process id of the game, the mods folder, the download folder, then for each file to switch its name after
  * + (on) or - (off). After that it carries out {@value #PLAN} in the download folder, if there is one.
  *
@@ -28,6 +28,16 @@ public final class ModSwitch {
 	static final String OFF = ".disabled";
 	static final String PLAN = "plan.txt";
 	static final String DONE = "done.txt";
+	/** What was in the plan that finished last. An update that finds only steps from it again does not run twice. */
+	static final String LAST = "last.txt";
+	/** The plan as the game found it. The update program renames it to {@value #PLAN} once all files are downloaded. */
+	static final String NEXT = "next.txt";
+	/** Files to download for {@value #NEXT}: four parts with tabs: SHA-512, size, name, address. */
+	static final String FETCH = "fetch.txt";
+	/** What the update program shows: three parts with tabs: the heading, the name of the mod, what it does. */
+	static final String CHANGES = "changes.txt";
+	/** The version of an update that stopped or was skipped. The next start of the game goes on without trying it. */
+	static final String HOLD = "hold.txt";
 	/** Install the new file, switched on or off like the old one. */
 	static final String FOLLOW = "follow";
 	static final String TURN_ON = "on";
@@ -45,23 +55,37 @@ public final class ModSwitch {
 	}
 
 	public static void main(String[] args) throws Exception {
-		Optional<ProcessHandle> game = ProcessHandle.of(Long.parseLong(args[0]));
+		waitFor(Long.parseLong(args[0]));
+		apply(Path.of(args[1]), Path.of(args[2]), List.of(args).subList(3, args.length));
+	}
+
+	/** Waits until the process has ended. */
+	static void waitFor(long pid) throws Exception {
+		Optional<ProcessHandle> game = ProcessHandle.of(pid);
 		if (game.isPresent()) game.get().onExit().get(2, TimeUnit.MINUTES);
-		Path mods = Path.of(args[1]);
-		Path downloads = Path.of(args[2]);
-		for (int i = 3; i < args.length; i++) {
-			String name = args[i].substring(1);
+	}
+
+	/**
+	 * Switches the files, then carries out the plan if there is one.
+	 *
+	 * @return false if a plan is left over because some of it could not be done
+	 */
+	static boolean apply(Path mods, Path downloads, List<String> switches) throws Exception {
+		for (String change : switches) {
+			String name = change.substring(1);
 			if (!isInside(mods, name)) continue;
 			Path on = folder(mods, name).resolve(name);
 			Path off = folder(mods, name).resolve(name + OFF);
-			boolean enable = args[i].charAt(0) == '+';
+			boolean enable = change.charAt(0) == '+';
 			Path from = enable ? off : on;
 			Path to = enable ? on : off;
 			if (Files.exists(from) && !Files.exists(to)) retry(() -> Files.move(from, to));
 		}
 		Path plan = downloads.resolve(PLAN);
-		if (Files.exists(plan) && update(mods, downloads, Files.readAllLines(plan)))
-			Files.move(plan, downloads.resolve(DONE), StandardCopyOption.REPLACE_EXISTING);
+		if (!Files.exists(plan)) return true;
+		if (!update(mods, downloads, Files.readAllLines(plan))) return false;
+		Files.move(plan, downloads.resolve(DONE), StandardCopyOption.REPLACE_EXISTING);
+		return true;
 	}
 
 	private static boolean update(Path mods, Path downloads, List<String> plan) throws InterruptedException {
@@ -143,7 +167,7 @@ public final class ModSwitch {
 		return folder.normalize().equals(folder.resolve(name).normalize().getParent());
 	}
 
-	private static boolean isRight(Path file, String sha512) throws IOException {
+	static boolean isRight(Path file, String sha512) throws IOException {
 		return Files.isRegularFile(file) && matches(file, sha512);
 	}
 

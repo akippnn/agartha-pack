@@ -35,7 +35,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Client half of the Agartha helper, shared by both mod loaders. It reports the pack version, shows the menu and the
  * notices the server sends, and adds a join button to the title screen. It only runs commands
- * when the player clicks a menu button, and only {@link Updater} downloads files. Call it from the client thread only.
+ * when the player clicks a menu button. Files are only downloaded by {@link AgarthaUpdate}, before the game opens. Call it from the client thread only.
  */
 public final class Helper {
 	private static final Logger LOGGER = LoggerFactory.getLogger("agartha");
@@ -59,7 +59,6 @@ public final class Helper {
 	private boolean welcomePending;
 	private int tipTicks;
 	private KeyMapping pendingKey;
-	private Button updateButton;
 
 	public Helper(Loader loader) {
 		this.loader = loader;
@@ -82,7 +81,6 @@ public final class Helper {
 			welcomed();
 			client.gui.setScreen(new WelcomeScreen(this, title));
 		}
-		refreshUpdateButton();
 		boolean pressed = false;
 		while (menuKey.consumeClick()) pressed = true;
 		boolean wheel = false;
@@ -241,32 +239,6 @@ public final class Helper {
 	public Button modsButton(Screen titleScreen) {
 		ModList mods = mods();
 		return mods == null ? null : Button.builder(Component.literal("Agartha mods"), button -> openMods(titleScreen)).bounds(titleScreen.width - 94, 4, 90, 20).build();
-	}
-
-	/**
-	 * A small button beside the mods button, or in the bottom right corner on NeoForge, which writes its beta
-	 * warning across the top. It is only visible while there are mods to download or to install.
-	 */
-	public Button updateButton(Screen titleScreen) {
-		boolean bottom = loader.name().equals("neoforge");
-		updateButton = Button.builder(Component.empty(), button -> Minecraft.getInstance().gui.setScreen(
-			updater.isFirst() ? new WelcomeScreen(this, titleScreen) : new UpdateScreen(this, titleScreen)))
-			.bounds(titleScreen.width - (bottom || mods() == null ? 94 : 188), bottom ? titleScreen.height - 34 : 4, 90, 20).build();
-		refreshUpdateButton();
-		return updateButton;
-	}
-
-	private void refreshUpdateButton() {
-		if (updateButton == null) return;
-		boolean first = updater.isFirst();
-		String text = switch (updater.status()) {
-			case OFFERED, FAILED -> first ? "Download mods" : null;
-			case LOADING -> first ? "Downloading..." : null;
-			case READY -> first ? "Quit to finish" : "Update ready";
-			default -> null;
-		};
-		updateButton.setVisible(text != null);
-		if (text != null) updateButton.setMessage(Component.literal(text));
 	}
 
 	void openMods(Screen parent) {

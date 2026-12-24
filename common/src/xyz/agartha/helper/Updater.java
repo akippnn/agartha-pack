@@ -17,22 +17,30 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Keeps the pack's mods as in the newest release. It compares and downloads in the background, to a folder of its own.
- * {@link ModSwitch} moves the files to the mods folder after the game has closed.
+ * Keeps the pack's mods as in the newest release. At the start of the game, before Minecraft opens, {@link #early} asks
+ * for the list and, if something changes, hands the work to {@link AgarthaUpdate}, a small program in a process of its own
+ * that shows a window, downloads, waits for this game to end and replaces the files with {@link ModSwitch}. While the
+ * game runs, {@link #start} only looks whether a newer version has come.
  *
  * <p>{@code config/agartha-installed.json} lists what the pack installed. A file that is in it but no longer in the mods
  * folder was deleted by the player and stays away. Files that are not in it are never changed. A file that is new to the
  * pack and has {@code off} in the list is installed switched off, and only then: after that the player decides.
+ *
+ * <p>Version 1.3.0 left the same files in {@code agartha-downloads}: {@value #LIST}, plan.txt and done.txt. They are read
+ * as before, so that a player who comes from 1.3.0 continues where its updater stopped.
  */
 final class Updater {
-	enum Status { CHECKING, CURRENT, OFFERED, LOADING, READY, FAILED }
-
 	/** @param old the name of the file that this replaces or removes, or null for a new mod */
 	private record Change(PackList.Entry mod, String action, String old) {}
 
 	private static final Logger LOGGER = LoggerFactory.getLogger("agartha");
 	private static final String LIST = "list.json";
 	private static final String INCLUDED = "/agartha-files/";
+	/** The most the start of the game waits for the list. */
+	private static final int EARLY_MS = 5_000;
+	private static final int BACKGROUND_MS = 15_000;
+	/** The classes that the update program is made of. The window is one of them and is only loaded if there is a display. */
+	private static final List<String> PROGRAM = List.of("ModSwitch", "Download", "AgarthaUpdate", "UpdateUi", "UpdateText", "UpdateWindow");
 
 	private final Path mods;
 	private final Path downloads;
@@ -42,19 +50,22 @@ final class Updater {
 	private final String version;
 	private final String minecraft;
 	private final boolean interrupted;
+	/** The process that the update program waits for. Only tests use another one. */
+	private final long gamePid;
 	/** Null until the pack has installed something. */
 	private volatile PackList installed;
-	private volatile Status status = Status.CHECKING;
-	private volatile boolean first;
-	private volatile boolean asked;
-	private volatile boolean launched;
-	private volatile long loaded;
-	private volatile long total;
+	private volatile boolean coming;
 	private volatile PackList newest;
 	private volatile List<Change> changes = List.of();
+	/** The update program that the last call of {@link #early} started, or null. */
+	private volatile Process program;
 
 	/** @param helper the file of this mod */
 	Updater(Path configDir, Path helper, String loader, String version, String minecraft) {
+		this(configDir, helper, loader, version, minecraft, ProcessHandle.current().pid());
+	}
+
+	Updater(Path configDir, Path helper, String loader, String version, String minecraft, long gamePid) {
 		Path config = configDir.toAbsolutePath().normalize();
 		mods = config.resolveSibling("mods");
 		downloads = config.resolveSibling("agartha-downloads");
@@ -63,6 +74,7 @@ final class Updater {
 		this.loader = loader;
 		this.version = version;
 		this.minecraft = minecraft;
+		this.gamePid = gamePid;
 		interrupted = Files.exists(downloads.resolve(ModSwitch.PLAN));
 		try {
 			if (Files.exists(state)) installed = PackList.parse(Files.readString(state));
@@ -76,44 +88,96 @@ final class Updater {
 		}
 	}
 
-	/** Checks for a newer version in the background. */
-	void start() {
-		if (!isInModsFolder()) {
-			status = Status.CURRENT;
-			return;
+	/**
+	 * Checks for an update at the start of the game and has it carried out by {@link AgarthaUpdate}. The caller ends the
+	 * game at once if this returns true, because the program replaces files that the running game holds open.
+	 * It takes about 5 seconds at most, and nothing when there is no internet.
+	 *
+	 * <p>Nothing happens, and the game starts, if the last update was skipped or failed (this start only), if the same
+	 * changes are found again right after an update, or if the pack was not installed from the mods folder.
+	 *
+	 * @return true if the update program has been started, or still works because the player pressed Play too early
+	 */
+	boolean early() throws IOException {
+		if (!isInModsFolder()) return false;
+		if (AgarthaUpdate.isRunning(downloads)) {
+			LOGGER.info("The update is not finished yet: the game ends again");
+			return true;
 		}
-		first = installed == null && !interrupted;
-		// What is left of an interrupted update does not need to be confirmed again.
-		if (interrupted) Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-			try {
-				if (!launched && Files.exists(downloads.resolve(ModSwitch.PLAN))) launch(List.of());
-			} catch (IOException e) {
-				LOGGER.warn("Could not finish the last update", e);
+		String held = takeHold();
+		if (interrupted) {
+			// What is left of an interrupted update does not need to be confirmed again.
+			if (held != null) {
+				LOGGER.info("The last update stopped; the game starts and Agartha tries again at a later start");
+				return false;
 			}
-		}));
-		inBackground(this::check);
+			launchUpdate(heldVersion(), "Finishing the last update", -1);
+			return true;
+		}
+		if (installed != null && !hasAny(installed)) installed = null;
+		adoptUnpacked();
+		boolean first = installed == null;
+		PackList list = PackList.parse(Download.list(loader, PackList.MAX_LIST, EARLY_MS));
+		if (!list.minecraft().equals(minecraft) || list.isOlderThan(version)) return false;
+		newest = list;
+		changes = compare(list);
+		if (changes.isEmpty()) {
+			clearDownloads();
+			Files.deleteIfExists(downloads.resolve(ModSwitch.NEXT));
+			Files.deleteIfExists(downloads.resolve(ModSwitch.FETCH));
+			return false;
+		}
+		if (list.version().equals(held)) {
+			LOGGER.info("Not trying version {} again at this start", held);
+			return false;
+		}
+		String plan = planText();
+		if (isRepeat(plan)) {
+			LOGGER.info("The last update did not change this: the game starts without it");
+			return false;
+		}
+		Files.createDirectories(downloads);
+		List<PackList.Entry> remote = new ArrayList<>();
+		for (PackList.Entry file : missing()) {
+			Path part = downloads.resolve(file.name() + ".part");
+			if (copyIncluded(file, part)) Files.move(part, downloads.resolve(file.name()), StandardCopyOption.REPLACE_EXISTING);
+			else {
+				Files.deleteIfExists(part);
+				remote.add(file);
+			}
+		}
+		StringBuilder fetch = new StringBuilder();
+		for (PackList.Entry file : remote) fetch.append(file.sha512()).append('\t').append(file.size()).append('\t').append(file.name()).append('\t').append(file.url()).append('\n');
+		replace(downloads.resolve(LIST), list.toJson());
+		replace(downloads.resolve(ModSwitch.FETCH), fetch.toString());
+		replace(downloads.resolve(ModSwitch.CHANGES), changesText());
+		replace(downloads.resolve(ModSwitch.NEXT), plan);
+		clearDownloads();
+		launchUpdate(list.version(), summary(), first ? Math.round(remote.stream().mapToLong(PackList.Entry::size).sum() / 1e6) : -1);
+		return true;
 	}
 
-	Status status() {
-		return status;
+	/** Looks in the background whether a newer version has come, and downloads nothing. */
+	void start() {
+		if (!isInModsFolder()) return;
+		Thread.ofPlatform().daemon().name("Agartha updater").start(() -> {
+			try {
+				if (installed != null && !hasAny(installed)) installed = null;
+				adoptUnpacked();
+				PackList list = PackList.parse(Download.list(loader, PackList.MAX_LIST, BACKGROUND_MS));
+				if (!list.minecraft().equals(minecraft) || list.isOlderThan(version)) return;
+				newest = list;
+				changes = compare(list);
+				coming = !changes.isEmpty() && !isRepeat(planText());
+			} catch (IOException | RuntimeException e) {
+				LOGGER.info("No update: {}", e.toString());
+			}
+		});
 	}
 
-	/** Whether the pack's mods are still to be installed, so that the player is asked before the download. */
-	boolean isFirst() {
-		return first;
-	}
-
-	/** Size of the download in megabytes. */
-	long megabytes() {
-		return Math.max(1, Math.round(total / 1e6));
-	}
-
-	long loadedMegabytes() {
-		return Math.round(loaded / 1e6);
-	}
-
-	float progress() {
-		return total == 0 ? 0 : Math.min(1, (float) loaded / total);
+	/** Whether a newer version has been found while the game runs. It comes with the next start. */
+	boolean updateComing() {
+		return coming;
 	}
 
 	/** What the update changes, such as "2 new mods, 1 updated mod". */
@@ -131,7 +195,35 @@ final class Updater {
 		if (added > 0) parts.add(count(added, "new"));
 		if (updated > 0) parts.add(count(updated, "updated"));
 		if (removed > 0) parts.add(count(removed, "removed"));
-		return parts.isEmpty() ? "A new version of the Agartha mod" : String.join(", ", parts);
+		return parts.isEmpty() ? "a new version of the Agartha mod" : String.join(", ", parts);
+	}
+
+	/** Every change by the name of its mod, for the update program to show. */
+	private String changesText() {
+		StringBuilder text = new StringBuilder();
+		for (String heading : List.of("New", "Updated", "Switched on", "Switched off", "Removed")) {
+			changes.stream().filter(change -> heading(change).equals(heading)).sorted(Comparator.comparing(change -> change.mod.title(), String.CASE_INSENSITIVE_ORDER))
+				.forEach(change -> {
+					String why = change.old == null && change.action.equals(ModSwitch.TURN_OFF) ? change.mod.why() + " (switched off at first)" : change.mod.why();
+					text.append(heading).append('\t').append(oneLine(change.mod.title())).append('\t').append(oneLine(why)).append('\n');
+				});
+		}
+		return text.toString();
+	}
+
+	private static String heading(Change change) {
+		if (change.action.equals(ModSwitch.REMOVE)) return "Removed";
+		if (change.old == null) return "New";
+		if (!change.mod.name().equals(change.old)) return "Updated";
+		return switch (change.action) {
+			case ModSwitch.TURN_ON -> "Switched on";
+			case ModSwitch.TURN_OFF -> "Switched off";
+			default -> "Updated";
+		};
+	}
+
+	private static String oneLine(String text) {
+		return text == null ? "" : text.replaceAll("\\p{Cntrl}+", " ");
 	}
 
 	private static String count(int count, String what) {
@@ -159,20 +251,6 @@ final class Updater {
 		return !Files.exists(folder.resolve(name)) && Files.exists(folder.resolve(name + ModSwitch.OFF));
 	}
 
-	/** Starts the download that the player was offered. */
-	void download() {
-		if (status != Status.OFFERED && status != Status.FAILED) return;
-		asked = true;
-		status = Status.LOADING;
-		inBackground(this::load);
-	}
-
-	/** Has the update carried out as soon as the game has closed. The caller closes it. */
-	void apply() throws IOException {
-		writePlan();
-		launch(List.of());
-	}
-
 	/**
 	 * Starts a small program that waits until this game has closed and then switches these files and carries out the plan.
 	 * It runs from a copy, because this mod's own file can be among those that it replaces.
@@ -180,19 +258,80 @@ final class Updater {
 	 * @param switches file names after + or -
 	 */
 	void launch(List<String> switches) throws IOException {
-		Path program = downloads.resolve("program");
-		Path file = program.resolve(ModSwitch.class.getName().replace('.', '/') + ".class");
-		Files.createDirectories(file.getParent());
-		try (InputStream in = ModSwitch.class.getResourceAsStream("ModSwitch.class")) {
-			if (in == null) throw new IOException("ModSwitch is missing");
-			Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
-		}
-		List<String> command = new ArrayList<>();
-		command.add(ProcessHandle.current().info().command().orElseGet(() -> Path.of(System.getProperty("java.home"), "bin", "java").toString()));
-		command.addAll(List.of("-Xmx32m", "-cp", program.toString(), ModSwitch.class.getName(), Long.toString(ProcessHandle.current().pid()), mods.toString(), downloads.toString()));
+		Path program = copyProgram();
+		List<String> command = command(program, ModSwitch.class.getName(), "-Xmx32m");
+		command.add(Long.toString(gamePid));
+		command.add(mods.toString());
+		command.add(downloads.toString());
 		command.addAll(switches);
 		new ProcessBuilder(command).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
-		launched = true;
+	}
+
+	/** @param megabytes of the download if the player is asked before it, or -1 */
+	private void launchUpdate(String forVersion, String summary, long megabytes) throws IOException {
+		Path folder = copyProgram();
+		List<String> command = command(folder, AgarthaUpdate.class.getName(), "-Xmx64m");
+		command.addAll(List.of(Long.toString(gamePid), mods.toString(), downloads.toString(), forVersion, summary, Long.toString(megabytes)));
+		program = new ProcessBuilder(command).redirectErrorStream(true)
+			.redirectOutput(ProcessBuilder.Redirect.appendTo(downloads.resolve("update.log").toFile())).start();
+		LOGGER.info("Updating Agartha ({}): the game ends now and the update program takes over", summary);
+	}
+
+	/** The program started by the last {@link #early}, or null. */
+	Process program() {
+		return program;
+	}
+
+	private List<String> command(Path classes, String main, String memory) {
+		List<String> command = new ArrayList<>();
+		command.add(ProcessHandle.current().info().command().orElseGet(() -> Path.of(System.getProperty("java.home"), "bin", "java").toString()));
+		command.add(memory);
+		if (System.getProperty("os.name", "").startsWith("Mac")) command.add("-Xdock:name=Agartha");
+		// Only tests set these.
+		for (String key : List.of("agartha.test.list", "java.awt.headless")) if (System.getProperty(key) != null) command.add("-D" + key + "=" + System.getProperty(key));
+		command.addAll(List.of("-cp", classes.toString(), main));
+		return command;
+	}
+
+	/** Copies the classes of the update program to a folder outside the mods folder. */
+	private Path copyProgram() throws IOException {
+		Path folder = downloads.resolve("program");
+		Path target = folder.resolve(ModSwitch.class.getPackageName().replace('.', '/'));
+		Files.createDirectories(target);
+		for (String name : PROGRAM) {
+			try (InputStream in = Updater.class.getResourceAsStream(name + ".class")) {
+				if (in == null) throw new IOException(name + " is missing");
+				Files.copy(in, target.resolve(name + ".class"), StandardCopyOption.REPLACE_EXISTING);
+			}
+		}
+		return folder;
+	}
+
+	/**
+	 * Whether every step of the plan was already in the plan that finished last, so that the update ran and did not
+	 * change this. Starting it again would only end the game again and again.
+	 */
+	private boolean isRepeat(String plan) throws IOException {
+		Path last = downloads.resolve(ModSwitch.LAST);
+		return Files.exists(last) && Set.copyOf(Files.readAllLines(last)).containsAll(plan.lines().toList());
+	}
+
+	/** Reads and removes the note that the last update stopped. Returns its version, or null if there is none. */
+	private String takeHold() throws IOException {
+		Path hold = downloads.resolve(ModSwitch.HOLD);
+		if (!Files.exists(hold)) return null;
+		String held = Files.readString(hold, StandardCharsets.UTF_8).trim();
+		Files.delete(hold);
+		return held;
+	}
+
+	/** The version of the list that belongs to the plan that is left over. */
+	private String heldVersion() {
+		try {
+			return PackList.parse(Files.readString(downloads.resolve(LIST))).version();
+		} catch (IOException e) {
+			return "0.0";
+		}
 	}
 
 	private boolean isInModsFolder() {
@@ -201,49 +340,6 @@ final class Updater {
 		} catch (IOException e) {
 			return false;
 		}
-	}
-
-	private interface Work {
-		void run() throws IOException;
-	}
-
-	private void inBackground(Work work) {
-		Thread.ofPlatform().daemon().name("Agartha updater").start(() -> {
-			try {
-				work.run();
-			} catch (IOException | RuntimeException e) {
-				LOGGER.info("No update: {}", e.toString());
-				status = asked ? Status.FAILED : Status.CURRENT;
-			}
-		});
-	}
-
-	private void check() throws IOException {
-		if (installed != null && !interrupted && !hasAny(installed)) installed = null;
-		if (installed != null || !interrupted) adoptUnpacked();
-		first = installed == null && !interrupted;
-
-		PackList list = Download.list(loader);
-		if (!list.minecraft().equals(minecraft) || list.isOlderThan(version)) {
-			status = Status.CURRENT;
-			return;
-		}
-		newest = list;
-		changes = compare(list);
-		if (changes.isEmpty()) {
-			if (interrupted) Files.deleteIfExists(downloads.resolve(ModSwitch.PLAN));
-			clearDownloads();
-			status = Status.CURRENT;
-			return;
-		}
-		loaded = 0;
-		total = downloadSize(missing());
-		if (first) {
-			status = Status.OFFERED;
-			return;
-		}
-		status = Status.LOADING;
-		load();
 	}
 
 	/**
@@ -393,26 +489,6 @@ final class Updater {
 		return file != null && ModSwitch.matches(file, mod.sha512());
 	}
 
-	private void load() throws IOException {
-		List<PackList.Entry> missing = missing();
-		loaded = 0;
-		total = downloadSize(missing);
-		Files.createDirectories(downloads);
-		for (PackList.Entry file : missing) {
-			Path part = downloads.resolve(file.name() + ".part");
-			if (!copyIncluded(file, part)) Download.file(file, part, count -> loaded += count);
-			Files.move(part, downloads.resolve(file.name()), StandardCopyOption.REPLACE_EXISTING);
-		}
-		if (interrupted) writePlan();
-		clearDownloads();
-		status = Status.READY;
-	}
-
-	/** Size of the files that are not inside this mod. */
-	private static long downloadSize(List<PackList.Entry> files) {
-		return files.stream().filter(file -> Updater.class.getResource(INCLUDED + file.name()) == null).mapToLong(PackList.Entry::size).sum();
-	}
-
 	/** Copies the file from inside this mod. Returns false if this mod does not have it, or has another version of it. */
 	private static boolean copyIncluded(PackList.Entry file, Path target) throws IOException {
 		try (InputStream in = Updater.class.getResourceAsStream(INCLUDED + file.name())) {
@@ -432,17 +508,20 @@ final class Updater {
 		}
 	}
 
-	private void writePlan() throws IOException {
+	/** The plan for {@link ModSwitch}: one line for each change. */
+	private String planText() {
 		StringBuilder plan = new StringBuilder();
 		for (Change change : changes) {
 			plan.append(change.action).append('\t').append(change.mod.sha512()).append('\t').append(change.mod.name()).append('\t')
 				.append(change.old == null ? "" : change.old).append('\n');
 		}
-		replace(downloads.resolve(LIST), newest.toJson());
-		replace(downloads.resolve(ModSwitch.PLAN), plan.toString());
+		return plan.toString();
 	}
 
-	/** Notes what the last update installed. If it was interrupted, that is only what is in the mods folder. */
+	/**
+	 * Notes what the last update installed. If it was interrupted, that is only what is in the mods folder. A finished
+	 * plan stays as {@value ModSwitch#LAST}, so that the same plan is not run twice in a row.
+	 */
 	private void finishLast() throws IOException {
 		Path plan = downloads.resolve(interrupted ? ModSwitch.PLAN : ModSwitch.DONE);
 		PackList list = PackList.parse(Files.readString(downloads.resolve(LIST)));
@@ -464,7 +543,7 @@ final class Updater {
 				if (list.find(before.id()) == null && (!removed.contains(before.name()) || present(before.name()) != null)) files.add(before);
 		}
 		if (!files.isEmpty()) save(new PackList(list.version(), list.minecraft(), files));
-		if (!interrupted) Files.deleteIfExists(plan);
+		if (!interrupted) Files.move(plan, downloads.resolve(ModSwitch.LAST), StandardCopyOption.REPLACE_EXISTING);
 	}
 
 	/** Whether the new file is in place and the old one is gone. */

@@ -12,12 +12,12 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.IntConsumer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-/** Downloads over https from Modrinth and GitHub only. Each redirect is checked like the first address. It blocks. */
+/**
+ * Downloads over https from Modrinth and GitHub only. Each redirect is checked like the first address. It blocks.
+ * The update program runs from a copy of this class, so it uses nothing but Java itself and has no inner classes.
+ */
 final class Download {
-	private static final Logger LOGGER = LoggerFactory.getLogger("agartha");
 	private static final String RELEASE = "https://github.com/akippnn/agartha-pack/releases/latest/download/agartha-%s.json";
 	/** The last two are where GitHub keeps the files of releases. */
 	private static final Set<String> HOSTS = Set.of("cdn.modrinth.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com");
@@ -33,44 +33,70 @@ final class Download {
 		if (address == null) return null;
 		URI uri = URI.create(address);
 		if ("http".equals(uri.getScheme()) && ("127.0.0.1".equals(uri.getHost()) || "[::1]".equals(uri.getHost()))) return uri;
-		LOGGER.warn("Ignored agartha.test.list, because it is not on this computer");
+		System.err.println("Ignored agartha.test.list, because it is not on this computer");
 		return null;
 	}
 
-	static PackList list(String loader) throws IOException {
+	/**
+	 * Reads the list of the newest release.
+	 *
+	 * @param totalMs how long the whole request may take, redirects included
+	 * @throws IOException if there is no answer in time, no internet, or the list is longer than maxBytes
+	 */
+	static String list(String loader, int maxBytes, int totalMs) throws IOException {
 		String address = TEST != null ? TEST.toString() : RELEASE.formatted(loader);
-		try (InputStream in = open(address)) {
-			byte[] json = in.readNBytes(PackList.MAX_LIST + 1);
-			if (json.length > PackList.MAX_LIST) throw new IOException("the list is too long");
-			return PackList.parse(new String(json, StandardCharsets.UTF_8));
+		String[] text = new String[1];
+		IOException[] failure = new IOException[1];
+		Thread reader = new Thread(() -> {
+			try (InputStream in = open(address, totalMs, totalMs)) {
+				byte[] json = in.readNBytes(maxBytes + 1);
+				if (json.length > maxBytes) throw new IOException("the list is too long");
+				text[0] = new String(json, StandardCharsets.UTF_8);
+			} catch (IOException e) {
+				failure[0] = e;
+			}
+		}, "Agartha list");
+		reader.setDaemon(true);
+		reader.start();
+		try {
+			reader.join(totalMs);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			throw new IOException("interrupted", e);
 		}
+		if (reader.isAlive()) throw new IOException("no answer from the list in " + totalMs + " ms");
+		if (failure[0] != null) throw failure[0];
+		return text[0];
 	}
 
-	/** Writes the file to the target, which is only complete and correct if this returns normally. */
-	static void file(PackList.Entry file, Path target, IntConsumer progress) throws IOException {
-		try (InputStream in = open(file.url()); OutputStream out = Files.newOutputStream(target)) {
+	/**
+	 * Writes the file to the target, which is only complete and correct if this returns normally. An exception thrown
+	 * by the progress consumer stops the download.
+	 */
+	static void file(String url, String name, long size, String sha512, Path target, IntConsumer progress) throws IOException {
+		try (InputStream in = open(url, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS); OutputStream out = Files.newOutputStream(target)) {
 			byte[] buffer = new byte[1 << 16];
-			long left = file.size();
+			long left = size;
 			for (int count; (count = in.read(buffer)) >= 0; ) {
 				left -= count;
 				if (left < 0) break;
 				out.write(buffer, 0, count);
 				progress.accept(count);
 			}
-			if (left != 0) throw new IOException(file.name() + " does not have the size in the list");
+			if (left != 0) throw new IOException(name + " does not have the size in the list");
 		}
-		if (!ModSwitch.matches(target, file.sha512())) throw new IOException(file.name() + " does not have the checksum in the list");
+		if (!ModSwitch.matches(target, sha512)) throw new IOException(name + " does not have the checksum in the list");
 	}
 
-	private static InputStream open(String address) throws IOException {
+	private static InputStream open(String address, int connectMs, int readMs) throws IOException {
 		try {
 			URI uri = new URI(address);
 			for (int i = 0; i <= MAX_REDIRECTS; i++) {
 				if (!isAllowed(uri)) throw new IOException("not an allowed address: " + uri.getScheme() + "://" + uri.getHost());
 				HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection();
 				connection.setInstanceFollowRedirects(false);
-				connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
-				connection.setReadTimeout(READ_TIMEOUT_MS);
+				connection.setConnectTimeout(connectMs);
+				connection.setReadTimeout(readMs);
 				connection.setRequestProperty("User-Agent", "agartha-pack");
 				int status = connection.getResponseCode();
 				if (status == 200) return connection.getInputStream();

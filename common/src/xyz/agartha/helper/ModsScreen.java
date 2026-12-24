@@ -30,8 +30,8 @@ final class ModsScreen extends BoxScreen {
 
 	@Override
 	protected void init() {
-		place(360, 240);
-		rows = addRenderableWidget(new Rows(left + PADDING, top + 26, boxWidth - 2 * PADDING, boxHeight - 60));
+		place(360, 252);
+		rows = addRenderableWidget(new Rows(left + PADDING, top + 26, boxWidth - 2 * PADDING, boxHeight - 72));
 		rows.setScrollAmount(scroll);
 		int half = (boxWidth - 2 * PADDING - 4) / 2;
 		save = addRenderableWidget(Button.builder(Component.literal("Save and quit game"), button -> save())
@@ -61,6 +61,7 @@ final class ModsScreen extends BoxScreen {
 		super.extractBackground(graphics);
 		String note = "Changes need a restart";
 		graphics.text(font, note, left + boxWidth - PADDING - font.width(note), top + PADDING, mods.changed() ? Card.KEY_SHARED : DIM);
+		if (helper.updater.updateComing()) graphics.text(font, "An update comes with your next start", left + PADDING, top + boxHeight - 41, DIM);
 	}
 
 	private final class Rows extends AbstractScrollArea {
