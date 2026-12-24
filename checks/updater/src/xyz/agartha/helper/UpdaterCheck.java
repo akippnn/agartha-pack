@@ -618,7 +618,10 @@ public class UpdaterCheck {
 		for (var e : List.of(vv, va, vo)) Files.move(mods().resolve(e.name()), mods().resolve(e.name() + ".disabled"));
 		ok(go(), "voice chat is switched on by the update program");
 		has("voice chat and its add-on are on, another mod stays off", "agartha-1.0.0.jar", "plasmo-voice-1.jar", "sound-physics-remastered-1.jar", "pv-addon-soundphysics-1.jar", "vother-1.jar.disabled");
+		ok(!session().takeVoiceNotice(), "no notice before it is really on");
 		ok(!go(), "the next start changes nothing");
+		ok(session().takeVoiceNotice(), "then the player is told");
+		ok(!session().takeVoiceNotice(), "only once");
 		for (var e : List.of(vv, va)) Files.move(mods().resolve(e.name()), mods().resolve(e.name() + ".disabled"));
 		ok(!go(), "switched off after that: the game starts");
 		PackList.Entry vv2 = mod("plasmo-voice", "2", "G");
@@ -637,6 +640,7 @@ public class UpdaterCheck {
 		install(list("1.0.0", self("1.0.0"), vv, vs, vo));
 		Files.delete(mods().resolve(vv.name()));
 		ok(!go(), "nothing to do");
+		ok(!session().takeVoiceNotice(), "no notice either");
 		has("voice chat is not back", "agartha-1.0.0.jar", "sound-physics-remastered-1.jar", "vother-1.jar");
 
 		System.out.println("--- off at first");
