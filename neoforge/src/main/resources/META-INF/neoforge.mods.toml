@@ -7,6 +7,7 @@ modId = "agartha"
 version = "${version}"
 displayName = "Agartha"
 authors = "akippnn"
+logoFile = "assets/agartha/icon.png"
 description = "Helper for the Agartha server: pack version check, server menus and notices."
 
 [[dependencies.agartha]]

@@ -42,7 +42,10 @@ public final class AgarthaNeoForge implements Loader {
 		NeoForge.EVENT_BUS.addListener(RenderHudLayerEvent.Pre.class, event -> {
 			if (event.getName().equals(VanillaHudLayers.TAB_LIST) && helper.playerList(event.getGuiGraphics())) event.setCanceled(true);
 		});
-		modBus.addListener(RegisterKeyMappingsEvent.class, event -> event.register(helper.menuKey));
+		modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
+			event.register(helper.menuKey);
+			event.register(helper.wheelKey);
+		});
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> helper.tick(Minecraft.getInstance()));
 		NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class, event -> {
 			if (!(event.getScreen() instanceof TitleScreen screen)) return;
