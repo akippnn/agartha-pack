@@ -3,6 +3,7 @@ package xyz.agartha.helper;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -12,16 +13,24 @@ import java.util.regex.Pattern;
 /**
  * The files of one version of the pack. The same form is used for the list of the newest release, the list inside this
  * mod and the list of what is installed.
+ *
+ * @param files everything, after {@link #parse}
+ * @param packs resource packs and shaders in a published list, or else null. They are apart from the mods because
+ *     version 1.3.0 refuses a list with anything but mods in files, and could then never update.
  */
-record PackList(String version, String minecraft, List<Entry> files) {
+record PackList(String version, String minecraft, List<Entry> files, List<Entry> packs) {
 	/** The id of this mod itself. */
 	static final String HELPER = "agartha";
 	static final int MAX_LIST = 1 << 20;
 	private static final int MAX_FILES = 200;
 	private static final long MAX_SIZE = 128L << 20;
-	private static final Pattern NAME = Pattern.compile("[A-Za-z0-9._+-]+\\.jar");
+	private static final Pattern NAME = Pattern.compile("[A-Za-z0-9._+-]+\\.(jar|zip)");
 	private static final Pattern SHA512 = Pattern.compile("[0-9a-f]{128}");
 	private static final Pattern VERSION = Pattern.compile("\\d{1,6}(\\.\\d{1,6}){1,3}");
+
+	PackList(String version, String minecraft, List<Entry> files) {
+		this(version, minecraft, files, null);
+	}
 
 	/**
 	 * @param id stays the same when the file gets a new name
@@ -42,6 +51,11 @@ record PackList(String version, String minecraft, List<Entry> files) {
 		}
 		if (list == null || list.files == null || list.minecraft == null || list.version == null || !VERSION.matcher(list.version).matches()
 			|| list.files.size() > MAX_FILES) throw new IOException("not a list of mods");
+		if (list.packs != null) {
+			List<Entry> all = new ArrayList<>(list.files);
+			all.addAll(list.packs);
+			list = new PackList(list.version, list.minecraft, all);
+		}
 		Set<String> seen = new HashSet<>();
 		for (Entry file : list.files) {
 			if (file == null || file.id == null || file.name == null || file.title == null || file.why == null || file.needs == null

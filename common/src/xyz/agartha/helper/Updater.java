@@ -31,6 +31,7 @@ final class Updater {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger("agartha");
 	private static final String LIST = "list.json";
+	private static final String INCLUDED = "/agartha-files/";
 
 	private final Path mods;
 	private final Path downloads;
@@ -145,14 +146,16 @@ final class Updater {
 
 	/** Returns the file if it is switched on, the switched-off file if there is one, or else null. */
 	Path present(String name) {
-		Path on = mods.resolve(name);
+		Path folder = ModSwitch.folder(mods, name);
+		Path on = folder.resolve(name);
 		if (Files.isRegularFile(on)) return on;
-		Path off = mods.resolve(name + ModSwitch.OFF);
+		Path off = folder.resolve(name + ModSwitch.OFF);
 		return Files.isRegularFile(off) ? off : null;
 	}
 
 	boolean isOff(String name) {
-		return !Files.exists(mods.resolve(name)) && Files.exists(mods.resolve(name + ModSwitch.OFF));
+		Path folder = ModSwitch.folder(mods, name);
+		return !Files.exists(folder.resolve(name)) && Files.exists(folder.resolve(name + ModSwitch.OFF));
 	}
 
 	/** Starts the download that the player was offered. */
@@ -233,7 +236,7 @@ final class Updater {
 			return;
 		}
 		loaded = 0;
-		total = missing().stream().mapToLong(PackList.Entry::size).sum();
+		total = downloadSize(missing());
 		if (first) {
 			status = Status.OFFERED;
 			return;
@@ -391,11 +394,11 @@ final class Updater {
 	private void load() throws IOException {
 		List<PackList.Entry> missing = missing();
 		loaded = 0;
-		total = missing.stream().mapToLong(PackList.Entry::size).sum();
+		total = downloadSize(missing);
 		Files.createDirectories(downloads);
 		for (PackList.Entry file : missing) {
 			Path part = downloads.resolve(file.name() + ".part");
-			Download.file(file, part, count -> loaded += count);
+			if (!copyIncluded(file, part)) Download.file(file, part, count -> loaded += count);
 			Files.move(part, downloads.resolve(file.name()), StandardCopyOption.REPLACE_EXISTING);
 		}
 		if (interrupted) writePlan();
@@ -403,12 +406,26 @@ final class Updater {
 		status = Status.READY;
 	}
 
+	/** Size of the files that are not inside this mod. */
+	private static long downloadSize(List<PackList.Entry> files) {
+		return files.stream().filter(file -> Updater.class.getResource(INCLUDED + file.name()) == null).mapToLong(PackList.Entry::size).sum();
+	}
+
+	/** Copies the file from inside this mod. Returns false if this mod does not have it, or has another version of it. */
+	private static boolean copyIncluded(PackList.Entry file, Path target) throws IOException {
+		try (InputStream in = Updater.class.getResourceAsStream(INCLUDED + file.name())) {
+			if (in == null) return false;
+			Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+		}
+		return ModSwitch.matches(target, file.sha512());
+	}
+
 	/** Deletes downloads that no change needs any more. */
 	private void clearDownloads() throws IOException {
 		if (!Files.isDirectory(downloads)) return;
 		Set<String> needed = new HashSet<>();
 		for (Change change : changes) needed.add(change.mod.name());
-		try (var files = Files.newDirectoryStream(downloads, "*.{jar,part}")) {
+		try (var files = Files.newDirectoryStream(downloads, "*.{jar,zip,part}")) {
 			for (Path file : files) if (!needed.contains(file.getFileName().toString())) Files.deleteIfExists(file);
 		}
 	}

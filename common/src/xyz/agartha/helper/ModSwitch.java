@@ -37,6 +37,12 @@ public final class ModSwitch {
 
 	private ModSwitch() {}
 
+	/** The folder for a file of the pack: the mods folder, or the one beside it for resource packs or for shaders. */
+	static Path folder(Path mods, String name) {
+		if (name.endsWith(".jar")) return mods;
+		return mods.resolveSibling(name.startsWith("Agartha-shader-") ? "shaderpacks" : "resourcepacks");
+	}
+
 	public static void main(String[] args) throws Exception {
 		Optional<ProcessHandle> game = ProcessHandle.of(Long.parseLong(args[0]));
 		if (game.isPresent()) game.get().onExit().get(2, TimeUnit.MINUTES);
@@ -45,8 +51,8 @@ public final class ModSwitch {
 		for (int i = 3; i < args.length; i++) {
 			String name = args[i].substring(1);
 			if (!isInside(mods, name)) continue;
-			Path on = mods.resolve(name);
-			Path off = mods.resolve(name + OFF);
+			Path on = folder(mods, name).resolve(name);
+			Path off = folder(mods, name).resolve(name + OFF);
 			boolean enable = args[i].charAt(0) == '+';
 			Path from = enable ? off : on;
 			Path to = enable ? on : off;
@@ -70,7 +76,8 @@ public final class ModSwitch {
 		return done;
 	}
 
-	private static boolean remove(Path mods, String sha512, String name) throws IOException, InterruptedException {
+	private static boolean remove(Path allMods, String sha512, String name) throws IOException, InterruptedException {
+		Path mods = folder(allMods, name);
 		if (!isInside(mods, name)) return false;
 		boolean done = true;
 		for (Path file : List.of(mods.resolve(name), mods.resolve(name + OFF)))
@@ -79,11 +86,13 @@ public final class ModSwitch {
 	}
 
 	/** The old file stays until the new one is in place. If this stops in between, the loaders use the newer of the two. */
-	private static boolean install(Path mods, Path downloads, String[] parts) throws IOException, InterruptedException {
+	private static boolean install(Path allMods, Path downloads, String[] parts) throws IOException, InterruptedException {
 		String sha512 = parts[1];
 		String name = parts[2];
 		String old = parts[3].isEmpty() ? name : parts[3];
-		if (!isInside(mods, name) || !isInside(downloads, name) || !isInside(mods, old)) return false;
+		Path mods = folder(allMods, name);
+		if (!isInside(mods, name) || !isInside(downloads, name) || !isInside(mods, old) || !folder(allMods, old).equals(mods)) return false;
+		Files.createDirectories(mods);
 		boolean disable = parts[0].equals(TURN_OFF) || parts[0].equals(FOLLOW) && (isOff(mods, old) || isOff(mods, name));
 		Path target = mods.resolve(disable ? name + OFF : name);
 		Path other = mods.resolve(disable ? name : name + OFF);
