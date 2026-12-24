@@ -1,0 +1,67 @@
+{
+  "plugins": [
+    {
+      "slug": "custom-player-models",
+      "plugin": "CustomizablePlayerModels",
+      "why": "Passes custom player models on to other players",
+      "version": "BmJi7q7r",
+      "sha512": "4a0820b643c7c22024867570ac9be7b1788108f8f5e3cc00cd9478fb57c0bb1a62c551665ea8a124f0869482f9ee358d3d9a2f852667e2d6719fc78cb1a96755"
+    },
+    {
+      "slug": "emotecraft",
+      "plugin": "emotecraft",
+      "why": "Passes emotes and dances on to other players",
+      "version": "gummoss8",
+      "sha512": "9d31abca1f42b0436cf9c34fe9fdf88ed0f2be5f5818c322c4e04ad763d61c3755838600935ab3a810316626776135306c3b74679fcf8e27af3c585e749d1909"
+    },
+    {
+      "slug": "plasmo-voice",
+      "plugin": "PlasmoVoice",
+      "why": "Voice chat",
+      "version": "tnYp3ewD",
+      "sha512": "5d6523f90fc84dc095cbb6920f23bd39a660f9bbb8486e363ef326cd67774fc72ab794c744d0ff0acf8d3fd3797d7d46dbf95a9698d23beb47bb81c388343c7e"
+    },
+    {
+      "slug": "packetevents",
+      "plugin": "packetevents",
+      "why": "Needed by the music discs",
+      "version": "qayhOCO2",
+      "sha512": "778350591da94d0bfe81641310a0707c66d5965dd42af65f92ceaedd079266c40a79afb3736968e18bd045b578fce79f692663cff69438e0d00fc945dd8545ae"
+    },
+    {
+      "slug": "pv-addon-lavaplayer-lib",
+      "plugin": "pv-addon-lavaplayer-lib",
+      "why": "Needed by the music discs",
+      "version": "kxLi3Vh0",
+      "sha512": "7409b0d3d8c77297a0458021af088a26db55308b7d36de872bcad2fd352989217ec77104ef85e867add53eb02f5ba1c4a0ca132fb8444f5281fa8dee01531545"
+    },
+    {
+      "slug": "pv-addon-discs",
+      "plugin": "pv-addon-discs",
+      "why": "Music discs",
+      "version": "VZpdPXPM",
+      "sha512": "8d0fd237abc18b7377a4c8723f449aaffdb8e6d6258ac3d2aace1277aa6a597322d72d1557b98f2e9c0235c157d8fd454422e8f0086589967cb2449f6cfbb2a1"
+    },
+    {
+      "slug": "imageframe",
+      "plugin": "ImageFrame",
+      "why": "Pictures on maps",
+      "version": "mrtB9T1R",
+      "sha512": "64df8e91d359b9ade4dc2342d201a49afaf0c47a440eba6c4cab59172c768ca79d724d65c9357e10b45a55281f7b714585a9821e57c733c2f173d42c27809601"
+    },
+    {
+      "slug": "skinsrestorer",
+      "plugin": "SkinsRestorer",
+      "why": "Skins",
+      "version": "kDI5xf0m",
+      "sha512": "d1c94139236f5a436502fd0fe4f28418b6971d92d5dec957776ecaeb49ad279bdc39820c54b89e1a79ba40aaee1a0716e3ff4f56127f4fbf205002f66f159628"
+    },
+    {
+      "slug": "luckperms",
+      "plugin": "LuckPerms",
+      "why": "Permissions",
+      "version": "kDV5uNjT",
+      "sha512": "4d9fab157dafa710fb3277b2b5ade1d01590e14cef17e0210acc36360aa3d5a0987d5878424c8c4f643ea1922870c63e2026180092a49cf33d6eaa0db111648f"
+    }
+  ]
+}
