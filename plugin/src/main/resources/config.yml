@@ -2,8 +2,8 @@
 require: false
 # Seconds a player has to report the pack after joining.
 grace-seconds: 30
-# Older packs count as missing.
-minimum-version: '1.0.0'
+# Players with an older pack can't stay. "server" is the version of this plugin; newer packs always work.
+minimum-version: 'server'
 # Players with an older pack see an update notice.
 latest-version: '1.0.0'
 release-url: 'https://github.com/akippnn/agartha-pack/releases/latest'

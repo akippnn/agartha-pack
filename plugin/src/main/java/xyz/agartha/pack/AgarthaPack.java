@@ -156,13 +156,19 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		if (!player.isOnline() || !getConfig().getBoolean("require")) return;
 		String version = versions.get(player.getUniqueId());
 		if (version != null && !tooOld(version)) return;
-		player.kick(Component.text(version == null ? "This server needs the Agartha pack." : "Your Agartha pack is too old (" + version + ").", NamedTextColor.AQUA)
-			.append(Component.text(version == null ? "\n\n" + missingHelp(player) : "", NamedTextColor.WHITE))
-			.append(Component.text("\n\nDownload it here:\n" + getConfig().getString("release-url"), NamedTextColor.WHITE)));
+		player.kick(Component.text(version == null ? "This server needs the Agartha pack." : "Your Agartha pack is " + version + ". This server needs " + minimum() + " or newer.", NamedTextColor.AQUA)
+			.append(Component.text("\n\n" + (version == null ? missingHelp(player) : "Restart the game to update it."), NamedTextColor.WHITE))
+			.append(Component.text("\n\nYou can also download it here:\n" + getConfig().getString("release-url"), NamedTextColor.WHITE)));
 	}
 
 	private boolean tooOld(String version) {
-		return compare(version, getConfig().getString("minimum-version", "0.0")) < 0;
+		return compare(version, minimum()) < 0;
+	}
+
+	/** The oldest pack that may play. By default this plugin's version: a pack works with older servers, but not with newer ones. */
+	private String minimum() {
+		String set = getConfig().getString("minimum-version", "server");
+		return set.matches("[0-9]{1,4}(\\.[0-9]{1,4}){1,3}") ? set : getPluginMeta().getVersion();
 	}
 
 	static int compare(String a, String b) {
@@ -258,7 +264,7 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		if (args.length == 0) return false;
 		switch (args[0]) {
 			case "status" -> {
-				sender.sendMessage("required: " + getConfig().getBoolean("require") + ", minimum: " + getConfig().getString("minimum-version") + ", latest: " + getConfig().getString("latest-version"));
+				sender.sendMessage("required: " + getConfig().getBoolean("require") + ", minimum: " + minimum() + ", latest: " + getConfig().getString("latest-version"));
 				for (Player player : Bukkit.getOnlinePlayers()) sender.sendMessage(player.getName() + ": " + versions.getOrDefault(player.getUniqueId(), "no pack"));
 			}
 			case "require" -> {
