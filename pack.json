@@ -280,6 +280,340 @@
       "why": "Needed by Immersive Hotbar",
       "fabric": "f3Fh91cl",
       "neoforge": "RtfTksv4"
+    },
+    {
+      "slug": "sodium",
+      "why": "Much faster graphics",
+      "fabric": "Q5eO2uNw",
+      "download": "modrinth",
+      "group": "Speed"
+    },
+    {
+      "slug": "sodium-extra",
+      "why": "More graphics settings",
+      "fabric": "tYzJ2H4y",
+      "group": "Speed"
+    },
+    {
+      "slug": "reeses-sodium-options",
+      "why": "A clearer graphics settings screen",
+      "fabric": "Yswi3f0r",
+      "group": "Speed"
+    },
+    {
+      "slug": "entityculling",
+      "why": "Skips mobs and chests you can't see",
+      "fabric": "kPeEL9g4",
+      "download": "modrinth",
+      "group": "Speed"
+    },
+    {
+      "slug": "moreculling",
+      "why": "Skips more faces you can't see",
+      "fabric": "cBIRPdu5",
+      "group": "Speed"
+    },
+    {
+      "slug": "ixeris",
+      "why": "Smoother mouse and keyboard input",
+      "fabric": "NUWq00pf",
+      "group": "Speed"
+    },
+    {
+      "slug": "particle-core",
+      "why": "Faster particles",
+      "fabric": "f2pDMBas",
+      "download": "modrinth",
+      "group": "Speed"
+    },
+    {
+      "slug": "fabric-language-kotlin",
+      "why": "Needed by Particle Core",
+      "fabric": "5gm6MHc3"
+    },
+    {
+      "slug": "fzzy-config",
+      "why": "Needed by Particle Core",
+      "fabric": "y3gu5Fw4",
+      "download": "modrinth"
+    },
+    {
+      "slug": "rsls",
+      "why": "More sounds at once, without stutter",
+      "fabric": "Vu2VXiBo",
+      "group": "Speed"
+    },
+    {
+      "slug": "bobby",
+      "why": "Keeps showing places you have seen, beyond the server's view distance",
+      "fabric": "GTkE8HNk",
+      "group": "World effects"
+    },
+    {
+      "slug": "iris",
+      "why": "Shaders",
+      "fabric": "nBF8yX1c",
+      "group": "Shaders and skies"
+    },
+    {
+      "slug": "euphoria-patches",
+      "why": "More options for Complementary shaders",
+      "fabric": "EvJ02zHJ",
+      "group": "Shaders and skies"
+    },
+    {
+      "slug": "skyboxify",
+      "why": "Skies from resource packs",
+      "fabric": "CuWCmSA5",
+      "group": "Shaders and skies"
+    },
+    {
+      "slug": "atmospherics",
+      "why": "Fog, clouds and stars for each biome",
+      "fabric": "FBQBdafx",
+      "download": "modrinth",
+      "group": "Shaders and skies"
+    },
+    {
+      "slug": "continuity",
+      "why": "Connected glass and other textures",
+      "fabric": "Jt2sCWTQ",
+      "group": "World effects"
+    },
+    {
+      "slug": "coolrain",
+      "why": "Rain sounds different on each block",
+      "fabric": "1fieGVZY",
+      "download": "modrinth",
+      "group": "Voice and sound"
+    },
+    {
+      "slug": "ambientsounds",
+      "why": "Sounds of nature for each place",
+      "fabric": "KSL0eIGu",
+      "group": "Voice and sound"
+    },
+    {
+      "slug": "creativecore",
+      "why": "Needed by AmbientSounds",
+      "fabric": "sNncWsDz"
+    },
+    {
+      "slug": "presence-footsteps",
+      "why": "Footsteps that fit the ground",
+      "fabric": "aJZyhTdm",
+      "download": "modrinth",
+      "group": "Voice and sound"
+    },
+    {
+      "slug": "sound",
+      "why": "New sounds for menus, items and blocks",
+      "fabric": "SrUFUAET",
+      "download": "modrinth",
+      "group": "Voice and sound"
+    },
+    {
+      "slug": "mru",
+      "why": "Needed by Sounds",
+      "fabric": "7F7oXO1E",
+      "download": "modrinth"
+    },
+    {
+      "slug": "footsteps-trail",
+      "why": "Footprints in sand, snow and mud",
+      "fabric": "tBmgP2qa",
+      "download": "modrinth",
+      "group": "World effects"
+    },
+    {
+      "slug": "particle-effects",
+      "why": "Particles for each potion effect",
+      "fabric": "tu66h2VX",
+      "download": "modrinth",
+      "group": "World effects"
+    },
+    {
+      "slug": "particle-interactions",
+      "why": "Particles when you place or strip blocks",
+      "fabric": "MOvHYSNt",
+      "download": "modrinth",
+      "group": "World effects"
+    },
+    {
+      "slug": "particular-reforged",
+      "why": "Fireflies, waterfalls and other small effects",
+      "fabric": "3q1Zqc8e",
+      "group": "World effects"
+    },
+    {
+      "slug": "baguettelib",
+      "why": "Needed by Particular \u2728 Reforged",
+      "fabric": "92IBVUV2"
+    },
+    {
+      "slug": "subtle-effects",
+      "why": "Many small particles and sounds",
+      "fabric": "1TVQjuEK",
+      "download": "modrinth",
+      "group": "World effects"
+    },
+    {
+      "slug": "not-enough-animations",
+      "why": "Others see you eat, row and climb",
+      "fabric": "I7yBq24r",
+      "download": "modrinth",
+      "group": "Animations"
+    },
+    {
+      "slug": "punchy-fpa",
+      "why": "Animated hands in first person",
+      "fabric": "oVHq59ki",
+      "download": "modrinth",
+      "group": "Animations"
+    },
+    {
+      "slug": "smooth-hover",
+      "why": "Buttons and items react to the mouse",
+      "fabric": "rpR5tNoY",
+      "download": "modrinth",
+      "group": "Animations"
+    },
+    {
+      "slug": "architectury-api",
+      "why": "Needed by Smooth Hover",
+      "fabric": "xs4eFplq"
+    },
+    {
+      "slug": "smooth-scroll",
+      "why": "Smooth scrolling",
+      "fabric": "HKSwOAjP",
+      "group": "Animations"
+    },
+    {
+      "slug": "better-f1-reborn",
+      "why": "F1 hides only the HUD",
+      "fabric": "bPg0KS3S",
+      "group": "Inventory and menus"
+    },
+    {
+      "slug": "optigui",
+      "why": "Chest and menu looks from resource packs",
+      "fabric": "niRl5TE1",
+      "group": "Inventory and menus"
+    },
+    {
+      "slug": "packed-packs",
+      "why": "Profiles for resource packs",
+      "fabric": "ZZ3BTQw6",
+      "group": "Inventory and menus"
+    },
+    {
+      "slug": "resourcify",
+      "why": "Find resource packs in the game",
+      "fabric": "YQCd65rx",
+      "group": "Inventory and menus"
+    },
+    {
+      "slug": "respackopts",
+      "why": "Settings of resource packs",
+      "fabric": "pNpTE9FV",
+      "group": "Inventory and menus"
+    },
+    {
+      "slug": "libjf",
+      "why": "Needed by Respackopts",
+      "fabric": "rqb3oRVK"
+    },
+    {
+      "slug": "fresh-animations",
+      "why": "Mobs move like in the trailers",
+      "fabric": "xfE3qfr5",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "entity-model-features"
+      ]
+    },
+    {
+      "slug": "fresh-animations-extensions",
+      "why": "More mobs and details for Fresh Animations",
+      "fabric": "vrCmJytA",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "fresh-animations"
+      ]
+    },
+    {
+      "slug": "fresh-skeleton-physics",
+      "why": "Skeletons rattle and fall apart",
+      "fabric": "s2Ib1E7T",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "fresh-animations"
+      ]
+    },
+    {
+      "slug": "als-piglins-revamped-x-fresh-animations",
+      "why": "New piglins",
+      "fabric": "Z62GFapP",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "fresh-animations"
+      ]
+    },
+    {
+      "slug": "trabens-3d-arrow-models-reborned",
+      "why": "3D arrows",
+      "fabric": "GCge2UKI",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "entity-model-features"
+      ]
+    },
+    {
+      "slug": "mace-fusion",
+      "why": "A new mace model",
+      "fabric": "Z3JtFYNf",
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "crossattack",
+      "why": "A better attack indicator",
+      "fabric": "3DNBuxyJ",
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "particles-updated",
+      "why": "Clearer potion particles",
+      "fabric": "z91iEHa2",
+      "download": "modrinth",
+      "group": "Resource packs",
+      "needs": [
+        "particle-effects"
+      ]
+    },
+    {
+      "slug": "resprited",
+      "why": "Refreshed textures",
+      "fabric": "fVnkBcxY",
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "complementary-reimagined",
+      "why": "Shader; choose it in Video Settings",
+      "fabric": "fokAwHpM",
+      "download": "modrinth",
+      "group": "Shaders and skies",
+      "needs": [
+        "iris"
+      ]
     }
   ]
 }

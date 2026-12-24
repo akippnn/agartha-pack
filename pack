@@ -20,8 +20,10 @@ import argparse, hashlib, io, json, os, pathlib, re, shutil, subprocess, sys, ur
 ROOT = pathlib.Path(__file__).resolve().parent
 CACHE, DIST, PACK = ROOT / "build" / "mods", ROOT / "dist", ROOT / "pack.json"
 LOADERS = {"fabric": "Fabric", "neoforge": "NeoForge"}
+ANY_LOADER = {"minecraft", "iris"}  # how Modrinth marks resource packs and shaders
 # Licences that clearly allow sharing copies. Players download mods under any other licence from Modrinth.
 OPEN = re.compile(r"^(MIT|Apache-2\.0|BSD-|ISC|MPL-2\.0|L?GPL-|AGPL-|CC0-1\.0|Unlicense|Zlib)")
+FOLDERS = {"resourcepack": "resourcepacks", "shader": "shaderpacks"}  # where files go that are not mods
 API = "https://api.modrinth.com/v2/"
 CDN = "https://cdn.modrinth.com/"
 RELEASES = "https://github.com/akippnn/agartha-pack/releases/download/"
@@ -53,7 +55,7 @@ def newest(slug, minecraft):
     found = {}
     for loader in LOADERS:
         for wanted in (minecraft, minecraft.rsplit(".", 1)[0]):
-            match = next((v for v in versions if loader in v["loaders"] and wanted in v["game_versions"]), None)
+            match = next((v for v in versions if {loader, *ANY_LOADER} & set(v["loaders"]) and wanted in v["game_versions"]), None)
             if match:
                 if wanted != minecraft:
                     print(f"note: {slug} ({loader}) lists {wanted}, not {minecraft}; test it")
@@ -68,9 +70,11 @@ def download(mod, loader):
     if project["slug"] != mod["slug"]:
         sys.exit(f"{mod[loader]} belongs to {project['slug']}, not {mod['slug']}")
     file = next((f for f in version["files"] if f["primary"]), version["files"][0])
-    name = file["filename"]
-    if not re.fullmatch(r"[A-Za-z0-9._+-]+\.jar", name):
+    name = re.sub(r"[^A-Za-z0-9._+-]+", "-", file["filename"])
+    if not re.fullmatch(r"[A-Za-z0-9._+-]+\.(jar|zip)", name) or name.endswith(".zip") != (project["project_type"] in FOLDERS):
         sys.exit(f"unexpected file name: {name!r}")
+    if project["project_type"] == "shader":
+        name = "shader-" + name
     path = CACHE / name
     if not path.exists():
         path.write_bytes(fetch(file["url"]))
@@ -113,7 +117,13 @@ def shown(path):
 
 def modrinth_file(path, version):
     """Modrinth's entry for this file, or None if it was built or patched here."""
-    return next((f for f in version.get("files", []) if f["filename"] == path.name), None)
+    checksum = hashlib.sha512(path.read_bytes()).hexdigest()
+    return next((f for f in version.get("files", []) if f["hashes"]["sha512"] == checksum), None)
+
+
+def folder_of(name):
+    """The game folder for a file, by the same rule as ModSwitch in the helper mod."""
+    return "mods" if name.endswith(".jar") else "shaderpacks" if name.startswith("Agartha-shader-") else "resourcepacks"
 
 
 def entry(id, name, path, url, title, why, group=None, needs=(), download=None):
@@ -137,8 +147,9 @@ def entries(release, mods):
     return result
 
 
-def write_helper(helper, target, files, nested):
-    """Copies the helper mod, adds the list of mods, and puts the nested mods inside, so that it starts alone."""
+def write_helper(helper, target, files, nested, included=()):
+    """Copies the helper mod, adds the list of mods, and puts the nested mods inside, so that it starts alone.
+    It installs the included files from inside itself instead of downloading them."""
     with zipfile.ZipFile(helper) as source, zipfile.ZipFile(target, "w") as out:
         for item in source.infolist():
             if item.is_dir():
@@ -149,6 +160,8 @@ def write_helper(helper, target, files, nested):
             add(out, item.filename, data)
         for path in nested:
             add(out, f"META-INF/jars/{path.name}", path.read_bytes(), zipfile.ZIP_STORED)
+        for path in included:
+            add(out, f"agartha-files/{shown(path)}", path.read_bytes(), zipfile.ZIP_STORED)
         add(out, "agartha-mods.json", files)
 
 
@@ -161,7 +174,7 @@ def profile(target, title, loader, release, helper, mods):
         if not file:
             own.append(path)
             continue
-        files.append({"path": f"mods/{shown(path)}", "hashes": {k: file["hashes"][k] for k in ("sha1", "sha512")},
+        files.append({"path": f"{folder_of(shown(path))}/{shown(path)}", "hashes": {k: file["hashes"][k] for k in ("sha1", "sha512")},
                       "env": {"client": "required", "server": "unsupported"}, "downloads": [file["url"]], "fileSize": file["size"]})
     needs = {"minecraft": pack["minecraft"], **({"fabric-loader": properties["loader_version"]} if loader == "fabric"
                                                 else {"neoforge": properties["neoforge_version"]})}
@@ -212,12 +225,19 @@ def build(dist, release, mods):
         nested = [path for mod, path, _, _ in mods[loader] if mod.get("nested")]
         single = [m for m in mods[loader] if not m[0].get("nested")]
         copied = [m for m in single if not m[0].get("download")]
-        pack = {"version": release, "minecraft": load()["minecraft"], "files": entries(release, single)}
-        helper = folder / f"Agartha-{title}-{release}.jar"
+        listed = entries(release, single)
+        # Apart, because version 1.3.0 refuses a list with anything but mods in "files".
+        pack = {"version": release, "minecraft": load()["minecraft"], "files": [e for e in listed if folder_of(e["name"]) == "mods"],
+                "packs": [e for e in listed if folder_of(e["name"]) != "mods"]}
+        # Players download the full file once. Updates and the backup files use the small one, which has no mods inside.
+        full = dist / f"Agartha-{title}-{release}.jar"
+        write_helper(helpers[loader], full, json.dumps(pack, indent=1), nested, [path for _, path, _, _ in copied])
+        helper = folder / full.name
         write_helper(helpers[loader], helper, json.dumps(pack, indent=1), nested)
-        shutil.copy(helper, dist)
+        update = f"Agartha-{title}-{release}-update.jar"
+        shutil.copy(helper, extras / update)
         # The helper is only in the published list, because the list inside it can't have its own checksum.
-        pack["files"].insert(0, entry("agartha", helper.name, helper, f"{RELEASES}v{release}/{helper.name}", "Agartha", "Menu, joining and updates"))
+        pack["files"].insert(0, entry("agartha", helper.name, helper, f"{RELEASES}files-{release}/{update}", "Agartha", "Menu, joining and updates"))
         (dist / f"agartha-{loader}.json").write_text(json.dumps(pack, indent=1) + "\n")
         for _, path, _, _ in single:
             shutil.copy(path, folder / shown(path))
@@ -227,7 +247,7 @@ def build(dist, release, mods):
         credits = [f"# Mods in the {title} pack", "", "Unless marked as modified, these are the authors' original files.", "",
                    "| Mod | Version | Licence | Source | Why |", "|---|---|---|---|---|"]
         for mod, _, project, version in mods[loader]:
-            credits.append(f"| [{project['title']}](https://modrinth.com/mod/{project['slug']}) | {version['version_number']} "
+            credits.append(f"| [{project['title']}](https://modrinth.com/project/{project['slug']}) | {version['version_number']} "
                            f"| {project['license']['id']} | {project['source_url']} | {mod['why']}{credit_note(mod, loader)} |")
         credits = "\n".join(credits) + "\n"
         all_credits.append(credits)
@@ -238,7 +258,7 @@ def build(dist, release, mods):
             add(out, "HOW TO INSTALL.txt", guide.replace("\n", "\r\n"))
             add(out, f"mods/{helper.name}", helper.read_bytes(), zipfile.ZIP_STORED)
             for _, path, _, _ in copied:
-                add(out, f"mods/{shown(path)}", path.read_bytes(), zipfile.ZIP_STORED)
+                add(out, f"{folder_of(shown(path))}/{shown(path)}", path.read_bytes(), zipfile.ZIP_STORED)
             add(out, f"launcher/{launcher.name}", launcher.read_bytes(), zipfile.ZIP_STORED)
             add(out, "CREDITS.md", credits)
     shutil.copy(ROOT / f"plugin/build/libs/AgarthaPack-{release}.jar", extras / f"AgarthaPack-plugin-{release}.jar")
@@ -385,7 +405,11 @@ def command_test(args):
     command_build(args)
     folder = ROOT / "build" / "client" / "mods"
     shutil.rmtree(folder, ignore_errors=True)
-    shutil.copytree(ROOT / "build" / "pack" / "fabric", folder)
+    folder.mkdir(parents=True)
+    for file in (ROOT / "build" / "pack" / "fabric").iterdir():
+        target = folder.with_name(folder_of(file.name))
+        target.mkdir(exist_ok=True)
+        shutil.copy(file, target)
     gradle(":fabric:packClient", *([f"-Pjoin={args.server}"] if args.server else []))
 
 
