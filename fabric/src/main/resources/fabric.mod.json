@@ -9,5 +9,6 @@
 	"icon": "assets/agartha/icon.png",
 	"environment": "client",
 	"entrypoints": { "preLaunch": ["xyz.agartha.helper.AgarthaEarly"], "client": ["xyz.agartha.helper.AgarthaClient"] },
+	"mixins": [{ "config": "agartha.mixins.json", "environment": "client" }],
 	"depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4.1", "java": ">=25", "fabric-api": "*" }
 }
