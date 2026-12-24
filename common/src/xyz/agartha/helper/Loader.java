@@ -1,6 +1,7 @@
 package xyz.agartha.helper;
 
 import java.nio.file.Path;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** What the shared helper code needs from the mod loader it runs on. */
 public interface Loader {
@@ -16,7 +17,12 @@ public interface Loader {
 	Path file();
 
 	/** Whether the connected server has the Agartha plugin. Only called while connected. */
-	boolean serverListens();
+	default boolean serverListens() {
+		return serverListens(Wire.HELLO);
+	}
+
+	/** Whether a plugin of the connected server takes messages on this channel. Only called while connected. */
+	boolean serverListens(CustomPacketPayload.Type<Wire> channel);
 
 	void send(Wire wire);
 }

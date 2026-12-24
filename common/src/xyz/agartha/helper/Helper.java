@@ -49,6 +49,7 @@ public final class Helper {
 	public final KeyMapping menuKey = new KeyMapping("key.agartha.menu", InputConstants.KEY_J, KeyMapping.Category.MULTIPLAYER);
 	public final KeyMapping wheelKey = new KeyMapping("key.agartha.dances", InputConstants.KEY_B, KeyMapping.Category.MULTIPLAYER);
 	final Dances dances = new Dances();
+	final DancePreviews previews;
 	private final DanceView danceView = new DanceView();
 	private static final int MAX_ROUTES = 4;
 	final Updater updater;
@@ -62,6 +63,7 @@ public final class Helper {
 
 	public Helper(Loader loader) {
 		this.loader = loader;
+		previews = new DancePreviews(loader);
 		updater = new Updater(loader.configDir(), loader.file(), loader.name(), loader.version(), SharedConstants.getCurrentVersion().name());
 		ResourcePacks.use(updater);
 	}
@@ -209,6 +211,8 @@ public final class Helper {
 					Component.literal(json.get("title").getAsString()), Component.literal(json.get("text").getAsString()));
 			} else if (wire.type() == Wire.ROUTES) {
 				saveRoutes(json);
+			} else if (wire.type() == Wire.DANCE) {
+				previews.receive(json);
 			}
 		} catch (RuntimeException e) {
 			LOGGER.warn("Ignored a malformed message from the server", e);

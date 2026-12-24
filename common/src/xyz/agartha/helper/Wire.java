@@ -22,7 +22,14 @@ public record Wire(Type<Wire> type, String json) implements CustomPacketPayload 
 	/** Server to client: the addresses the server can be reached at, for the join button. */
 	public static final Type<Wire> ROUTES = channel("routes");
 
+	/** Client to server: the name of a dance whose movements the player wants to see. */
+	public static final Type<Wire> PREVIEW = channel("preview");
+	/** Server to client: the movements of one dance. */
+	public static final Type<Wire> DANCE = channel("dance");
+
 	private static final int MAX_BYTES = 30_000;
+	/** Long dances take about 70,000 bytes as text. */
+	private static final int MAX_DANCE_BYTES = 400_000;
 
 	private static Type<Wire> channel(String name) {
 		return new Type<>(Identifier.fromNamespaceAndPath("agartha", name));
@@ -33,7 +40,7 @@ public record Wire(Type<Wire> type, String json) implements CustomPacketPayload 
 			(buf, wire) -> buf.writeBytes(wire.json.getBytes(StandardCharsets.UTF_8)),
 			buf -> {
 				int size = buf.readableBytes();
-				if (size > MAX_BYTES) throw new IllegalArgumentException("Agartha message too large: " + size);
+				if (size > (type == DANCE ? MAX_DANCE_BYTES : MAX_BYTES)) throw new IllegalArgumentException("Agartha message too large: " + size);
 				byte[] bytes = new byte[size];
 				buf.readBytes(bytes);
 				return new Wire(type, new String(bytes, StandardCharsets.UTF_8));
