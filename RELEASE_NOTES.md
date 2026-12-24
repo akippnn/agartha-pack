@@ -1,6 +1,6 @@
 **New in 1.4.3**
 - The game no longer crashes on Fabric when a voice icon appears above another player.
-- Voice chat is switched on again if you switched it off in 1.4.2. The game closes once more for that at its first start with 1.4.3. After that your own choice stays.
+- Voice chat is switched on again if you switched it off in 1.4.2, and a notice tells you so. The game closes once more for that at its first start with 1.4.3. After that your own choice stays.
 
 **New in 1.4.2**
 - "Join Agartha" works on NeoForge again. It ended with "Connection refused" there.
