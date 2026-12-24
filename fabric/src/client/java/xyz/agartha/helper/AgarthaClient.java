@@ -43,6 +43,7 @@ public final class AgarthaClient implements ClientModInitializer, Loader {
 			}
 		});
 		KeyMappingHelper.registerKeyMapping(helper.menuKey);
+		KeyMappingHelper.registerKeyMapping(helper.wheelKey);
 		ClientTickEvents.END_CLIENT_TICK.register(helper::tick);
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (!(screen instanceof TitleScreen)) return;
