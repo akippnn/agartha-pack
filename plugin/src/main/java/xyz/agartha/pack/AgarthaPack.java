@@ -200,9 +200,10 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		return set.matches("[0-9]{1,4}(\\.[0-9]{1,4}){1,3}") ? set : getPluginMeta().getVersion();
 	}
 
+	/** Compares the first three numbers. A fourth one is for changes that only matter to the game, not to the server. */
 	static int compare(String a, String b) {
-		int[] left = Arrays.stream(a.split("\\.")).mapToInt(Integer::parseInt).toArray();
-		int[] right = Arrays.stream(b.split("\\.")).mapToInt(Integer::parseInt).toArray();
+		int[] left = Arrays.stream(a.split("\\.")).limit(3).mapToInt(Integer::parseInt).toArray();
+		int[] right = Arrays.stream(b.split("\\.")).limit(3).mapToInt(Integer::parseInt).toArray();
 		for (int i = 0; i < Math.max(left.length, right.length); i++) {
 			int order = Integer.compare(i < left.length ? left[i] : 0, i < right.length ? right[i] : 0);
 			if (order != 0) return order;
