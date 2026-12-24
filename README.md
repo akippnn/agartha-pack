@@ -10,7 +10,7 @@ Emotes, voice chat, music discs, pictures, custom player models and more for the
 3. Put it in your Minecraft `mods` folder. Delete older files there that start with `Agartha` or `PlayerAnimationLib` first.
 4. Start the game and click **Download mods**. When it is done, click **Quit to finish** and start the game again.
 
-To switch mods off, click **Agartha mods** on the title screen.
+To switch mods off, open **Mod Settings** on the title screen.
 
 If the game can't download the mods, open "Backup files" in the [list of releases](https://github.com/akippnn/agartha-pack/releases).
 It has a zip with the mods in one download, and files for Prism Launcher and the Modrinth App.

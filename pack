@@ -268,7 +268,7 @@ With a mods folder
 2. Open your Minecraft folder and then "mods" in it.
 3. Delete all older files there that start with "Agartha" or "PlayerAnimationLib".
 4. Copy ALL files from the "mods" folder of this download into it.
-5. Start the game with {title}. To switch mods off, click "Agartha mods" on the title screen.
+5. Start the game with {title}. To switch mods off, open "Mod Settings" on the title screen.
 
 You only need this download if the game can't download the mods by itself. Otherwise the file
 Agartha-{title}-{release}.jar from the main release is enough.

@@ -351,27 +351,27 @@
       "why": "Shaders",
       "fabric": "nBF8yX1c",
       "neoforge": "dTgx1HLS",
-      "group": "Shader and sky mods"
+      "group": "Shaders and sky"
     },
     {
       "slug": "euphoria-patches",
       "why": "More options for Complementary shaders",
       "fabric": "EvJ02zHJ",
       "neoforge": "F4NUkycu",
-      "group": "Shader and sky mods"
+      "group": "Shaders and sky"
     },
     {
       "slug": "skyboxify",
       "why": "Skies from resource packs",
       "fabric": "CuWCmSA5",
-      "group": "Shader and sky mods"
+      "group": "Shaders and sky"
     },
     {
       "slug": "atmospherics",
       "why": "Fog, clouds and stars for each biome",
       "fabric": "FBQBdafx",
       "download": "modrinth",
-      "group": "Shader and sky mods"
+      "group": "Shaders and sky"
     },
     {
       "slug": "continuity",
@@ -545,7 +545,7 @@
       "fabric": "fokAwHpM",
       "neoforge": "fokAwHpM",
       "download": "modrinth",
-      "group": "Shaders",
+      "group": "Shaders and sky",
       "needs": [
         "iris"
       ]
@@ -736,7 +736,7 @@
       "fabric": "lrndU3YJ",
       "neoforge": "lrndU3YJ",
       "download": "modrinth",
-      "group": "Shaders",
+      "group": "Shaders and sky",
       "needs": [
         "iris"
       ]
@@ -747,7 +747,7 @@
       "fabric": "BnGklH5y",
       "neoforge": "BnGklH5y",
       "download": "modrinth",
-      "group": "Shaders",
+      "group": "Shaders and sky",
       "needs": [
         "iris"
       ]
