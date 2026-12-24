@@ -614,6 +614,37 @@
       "needs": [
         "iris"
       ]
+    },
+    {
+      "slug": "asyncparticles",
+      "why": "Particles update in the background and draw faster",
+      "fabric": "LE9LDwLS",
+      "group": "Speed"
+    },
+    {
+      "slug": "c2me-fabric",
+      "why": "Loads and builds the world faster",
+      "fabric": "vzQuYLE3",
+      "group": "Speed"
+    },
+    {
+      "slug": "26.3shaderpanorama",
+      "why": "A new title screen background, made with shaders",
+      "fabric": "ydOEA6ON",
+      "download": "modrinth",
+      "group": "Resource packs"
+    },
+    {
+      "slug": "cubes-without-borders",
+      "why": "Borderless fullscreen window",
+      "fabric": "CGyl1P7E",
+      "group": "Inventory and menus"
+    },
+    {
+      "slug": "wakes-reforged",
+      "why": "Splashes and wakes when you swim or sail",
+      "fabric": "JCjsdxfU",
+      "group": "World effects"
     }
   ]
 }
