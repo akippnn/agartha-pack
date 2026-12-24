@@ -1,5 +1,6 @@
 package xyz.agartha.helper;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +23,11 @@ public final class EarlyUpdate {
 	 * @param jar the file of this mod, or null if it was not loaded from a file
 	 */
 	public static void run(Path configDir, Path jar, String loader, String version, String minecraft) {
+		try {
+			Settings.writeMissing(configDir);
+		} catch (IOException e) {
+			LOGGER.warn("Could not write the first settings", e);
+		}
 		boolean handedOver;
 		try {
 			handedOver = new Updater(configDir, jar, loader, version, minecraft).early();
