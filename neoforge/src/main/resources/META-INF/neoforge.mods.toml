@@ -10,6 +10,9 @@ authors = "akippnn"
 logoFile = "assets/agartha/icon.png"
 description = "Helper for the Agartha server: pack version check, server menus and notices."
 
+[[mixins]]
+config = "agartha.mixins.json"
+
 [[dependencies.agartha]]
 modId = "minecraft"
 type = "required"
