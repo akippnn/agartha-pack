@@ -611,6 +611,101 @@
       "neoforge": null
     },
     {
+      "slug": "tlib",
+      "why": "Needed by Effectual",
+      "fork": {
+        "repo": "akippnn/TLib",
+        "tag": "agartha-1.5.0-26.3-agartha",
+        "original": "https://modrinth.com/mod/tlib",
+        "title": "TLib",
+        "licence": "MIT",
+        "version": "1.5.0-26.3",
+        "needs": [
+          "architectury-api"
+        ]
+      },
+      "fabric": {
+        "file": "tlib-fabric-1.5.0-26.3+agartha.jar",
+        "sha512": "b5ee95a55e60464ad56259258d31020b6e2eb5c485256372f43385106dea04209335148b610b66eef0c72811a9c3ebf03e025c14f090da50cfb98e73067992c5"
+      },
+      "neoforge": {
+        "file": "tlib-neoforge-1.5.0-26.3+agartha.jar",
+        "sha512": "603d14c0d30df6287cf4cff97b1da9556f91aa04ac4ff9e2103628b6a3a840fa0139772a72435ad2ea451d8a968b2bf8d85752addaf1208a0c26d311efcfbd36"
+      }
+    },
+    {
+      "slug": "effectual",
+      "why": "Subtle atmospheric particles",
+      "group": "World effects",
+      "fork": {
+        "repo": "akippnn/Effectual",
+        "tag": "agartha-1.4.2-26.3-agartha",
+        "original": "https://modrinth.com/mod/effectual",
+        "title": "Effectual",
+        "licence": "MIT",
+        "version": "1.4.2-26.3",
+        "needs": [
+          "architectury-api",
+          "cloth-config",
+          "tlib"
+        ]
+      },
+      "fabric": {
+        "file": "effectual-fabric-1.4.2-26.3+agartha.jar",
+        "sha512": "ba73e61a5afb78ec6eb495cf044264bbb36452bb2900c73035cb0ff0c8695d6ccac8564c589dd51fda8bc050a409f79847ddecca09fb4242f6495d7b0d53a598"
+      },
+      "neoforge": {
+        "file": "effectual-neoforge-1.4.2-26.3+agartha.jar",
+        "sha512": "b744e48fd65287045a2e0ddc00dddfb72ab075f82fa331e84940c7fbb546d279b0b0b8e0046076fc595bb24e36e3d34b07f20d2030651bd40d1aa4d9e4d03eba"
+      }
+    },
+    {
+      "slug": "smooth-swapping",
+      "why": "Items glide smoothly when moved in inventories",
+      "group": "Animations",
+      "fork": {
+        "repo": "akippnn/Smooth-Swapping",
+        "tag": "agartha-0.9.11-agartha-26.4.1",
+        "original": "https://modrinth.com/mod/smooth-swapping",
+        "title": "Smooth Swapping",
+        "licence": "LGPL-3.0",
+        "version": "0.9.11",
+        "needs": []
+      },
+      "fabric": {
+        "file": "smoothswapping-0.9.11+agartha-26.4.1-fabric.jar",
+        "sha512": "26215e2390c8186de3f7838f6a5afd4251a04bdc3eae34f0b5130377973580f2660418f8ea0123c9f82db1c89645ddb3ed186cb94e46853d50104de011f31912"
+      },
+      "neoforge": {
+        "file": "smoothswapping-0.9.11+agartha-26.4.1-neoforge.jar",
+        "sha512": "9ce6943f7eb9a7b9ab8a82572c6c2850d54d1a3d2b97b6d459e386091583c368abaea89cfd0698521f503990b9c51f5bf852908407c93dc4d96a3cf255432bcc"
+      }
+    },
+    {
+      "slug": "cameraoverhaul",
+      "why": "Gentle camera tilt and sway as you move",
+      "group": "Animations",
+      "fork": {
+        "repo": "akippnn/Minecraft-CameraOverhaul",
+        "tag": "agartha-2.1.2-agartha",
+        "original": "https://modrinth.com/mod/cameraoverhaul",
+        "title": "CameraOverhaul",
+        "licence": "GPL-3.0-or-later",
+        "version": "2.1.2",
+        "needs": [
+          "cloth-config"
+        ]
+      },
+      "fabric": {
+        "file": "cameraoverhaul-fabric-2.1.2+agartha.jar",
+        "sha512": "a4c31b99857013baaa0a5e928fed1da1ea511604592ed74bd6886e17a89675c8c50d92f00ec936cedc99265d0764a97ca7fe3504f07b308287e4870c77701a43"
+      },
+      "neoforge": {
+        "file": "cameraoverhaul-neoforge-2.1.2+agartha.jar",
+        "sha512": "8bd10bef8fa57c01c81d9ebb8d490b78b3c79daced8b11399ef2658392be4edec5cdd69eabdf6f7800090ee653a98665b5235cfcd8590f5a2fc3e5c92def8d9d"
+      }
+    },
+    {
       "slug": "wakes-reforged",
       "why": "Splashes and wakes when you swim or sail",
       "fabric": "JCjsdxfU",
