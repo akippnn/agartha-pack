@@ -8,6 +8,6 @@
 	"license": "MIT",
 	"icon": "assets/agartha/icon.png",
 	"environment": "client",
-	"entrypoints": { "client": ["xyz.agartha.helper.AgarthaClient"] },
+	"entrypoints": { "preLaunch": ["xyz.agartha.helper.AgarthaEarly"], "client": ["xyz.agartha.helper.AgarthaClient"] },
 	"depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4.1", "java": ">=25", "fabric-api": "*" }
 }

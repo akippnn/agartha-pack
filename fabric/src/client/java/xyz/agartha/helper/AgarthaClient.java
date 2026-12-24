@@ -50,7 +50,6 @@ public final class AgarthaClient implements ClientModInitializer, Loader {
 			Screens.getWidgets(screen).add(helper.joinButton(screen));
 			Button mods = helper.modsButton(screen);
 			if (mods != null) Screens.getWidgets(screen).add(mods);
-			Screens.getWidgets(screen).add(helper.updateButton(screen));
 		});
 	}
 
