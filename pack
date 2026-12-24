@@ -7,7 +7,7 @@
   ./pack remove SLUG
   ./pack update                     move every mod to its newest version; forks stay, but a note says when the original has caught up
   ./pack fork SLUG                  take the newest release of our fork of a mod into pack.json
-  ./pack check                      run the tests of the fork commands and of the update at the start of the game
+  ./pack check                      run the tests of the fork commands, of the update at the start of the game and of the link
   ./pack release 1.1.0              set the pack version
   ./pack build                      compile and write dist/public, and the files for launchers and the server to dist/public-extras
   ./pack test [HOST:PORT]           build, then open the game with the Fabric files
@@ -546,13 +546,14 @@ def command_fork(args):
 
 
 def command_check(_):
-    """Runs the tests that need no network and no game: the fork commands, and the update at the start of the game."""
+    """Runs the tests that need no network and no game: the fork commands, the update at the start of the game and the link."""
     run = lambda *command: subprocess.run(command, cwd=ROOT, env=java_env(), check=True)
     run(sys.executable, "-B", "checks/forks.py")
     work = str(ROOT / "build" / "updater-check")
     if subprocess.run(["sh", "checks/updater/run.sh", work], cwd=ROOT, env=java_env()).returncode == 3:
         gradle(":fabric:compileJava")  # puts gson and slf4j in the Gradle cache
         run("sh", "checks/updater/run.sh", work)
+    run("sh", "checks/link/run.sh", str(ROOT / "build" / "link-check"))
 
 
 def command_release(args):
