@@ -667,6 +667,8 @@ public class UpdaterCheck {
 		ok(Files.readString(own).equals("mine"), "the player's file stays");
 		ok(Files.readString(dir.resolve("config/subtle_effects/entities.toml")).contains("splashEffects = false"), "a missing file is written");
 		ok(Files.readString(dir.resolve("config/visuality.json")).contains("\"enabled\": false"), "one outside a folder too");
+		ok(Files.readString(dir.resolve("config/effectual.json")).contains("\"mouthSteam\": false"), "effectual overlaps off");
+		ok(Files.readString(dir.resolve("config/smoothswapping.json")).contains("\"animationSpeed\": 300"), "smooth swapping speed and curve");
 
 		System.out.println(oks + " ok, " + fails + " failed");
 		System.exit(fails);
