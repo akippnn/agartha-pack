@@ -81,6 +81,7 @@ public final class AgarthaUpdate {
 				boolean yes = ui.ask(fetch.isEmpty() ? "Install the Agartha mods?" : "Download the Agartha mods? " + askMegabytes + " MB",
 					fetch.isEmpty() ? "Install" : "Download", "Not now");
 				if (!yes) {
+					Files.writeString(downloads.resolve(ModSwitch.DECLINED), version, StandardCharsets.UTF_8);
 					stop(downloads, version);
 					finish(ui, "Nothing was changed. Press Play in your launcher again.", true);
 					return;

@@ -40,6 +40,8 @@ public final class ModSwitch {
 	static final String CHANGES = "changes.txt";
 	/** The version of an update that stopped or was skipped. The next start of the game goes on without trying it. */
 	static final String HOLD = "hold.txt";
+	/** The version for which the player declined to install the mods, so that lost ones are not offered for it again. */
+	static final String DECLINED = "declined.txt";
 	/** Install the new file, switched on or off like the old one. */
 	static final String FOLLOW = "follow";
 	static final String TURN_ON = "on";

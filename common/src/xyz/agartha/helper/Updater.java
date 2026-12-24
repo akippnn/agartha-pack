@@ -28,6 +28,9 @@ import org.slf4j.LoggerFactory;
  * folder was deleted by the player and stays away. Files that are not in it are never changed. A file that is new to the
  * pack and has {@code off} in the list is installed switched off, and only then: after that the player decides.
  *
+ * <p>Nobody deletes a large part of the mods one by one. If that much is gone, the files were lost, and the player is
+ * asked once for each version whether to get them back.
+ *
  * <p>Version 1.3.0 left the same files in {@code agartha-downloads}: {@value #LIST}, plan.txt and done.txt. They are read
  * as before, so that a player who comes from 1.3.0 continues where its updater stopped.
  */
@@ -121,10 +124,10 @@ final class Updater {
 		}
 		if (installed != null && !hasAny(installed)) installed = null;
 		adoptUnpacked();
-		boolean first = installed == null;
 		PackList list = PackList.parse(Download.list(loader, PackList.MAX_LIST, EARLY_MS));
 		if (!list.minecraft().equals(minecraft) || list.isOlderThan(version)) return false;
 		newest = list;
+		boolean ask = installed == null || isLost(list);
 		changes = compare(list);
 		if (changes.isEmpty()) {
 			clearDownloads();
@@ -137,7 +140,8 @@ final class Updater {
 			return false;
 		}
 		String plan = planText();
-		if (isRepeat(plan)) {
+		// The player answers before anything happens, so this cannot end the game again and again.
+		if (!ask && isRepeat(plan)) {
 			LOGGER.info("The last update did not change this: the game starts without it");
 			return false;
 		}
@@ -158,7 +162,7 @@ final class Updater {
 		replace(downloads.resolve(ModSwitch.CHANGES), changesText());
 		replace(downloads.resolve(ModSwitch.NEXT), plan);
 		clearDownloads();
-		launchUpdate(list.version(), summary(), first ? Math.round(remote.stream().mapToLong(PackList.Entry::size).sum() / 1e6) : -1);
+		launchUpdate(list.version(), summary(), ask ? Math.round(remote.stream().mapToLong(PackList.Entry::size).sum() / 1e6) : -1);
 		return true;
 	}
 
@@ -173,7 +177,7 @@ final class Updater {
 				if (!list.minecraft().equals(minecraft) || list.isOlderThan(version)) return;
 				newest = list;
 				changes = compare(list);
-				coming = !changes.isEmpty() && !isRepeat(planText());
+				coming = !changes.isEmpty() && (installed == null || isLost(list) || !isRepeat(planText()));
 			} catch (IOException | RuntimeException e) {
 				LOGGER.info("No update: {}", e.toString());
 			}
@@ -329,8 +333,9 @@ final class Updater {
 		command.add(ProcessHandle.current().info().command().orElseGet(() -> Path.of(System.getProperty("java.home"), "bin", "java").toString()));
 		command.add(memory);
 		if (System.getProperty("os.name", "").startsWith("Mac")) command.add("-Xdock:name=Agartha");
-		// Only tests set these.
-		for (String key : List.of("agartha.test.list", "java.awt.headless")) if (System.getProperty(key) != null) command.add("-D" + key + "=" + System.getProperty(key));
+		// Only tests set these. Minecraft sets java.awt.headless for itself, and with it the window could not open.
+		if (System.getProperty("agartha.test.list") != null) command.add("-Dagartha.test.list=" + System.getProperty("agartha.test.list"));
+		if (Boolean.getBoolean("agartha.test.headless")) command.add("-Djava.awt.headless=true");
 		command.addAll(List.of("-cp", classes.toString(), main));
 		return command;
 	}
@@ -404,12 +409,29 @@ final class Updater {
 		save(new PackList(list.version(), list.minecraft(), files));
 	}
 
+	/** Whether a mod of the list is there. Resource packs do not count: they stay when a player empties the mods folder. */
 	private boolean hasAny(PackList list) throws IOException {
 		for (PackList.Entry mod : list.files()) {
+			if (!isMod(mod)) continue;
 			Path file = present(mod.name());
 			if (file != null && ModSwitch.matches(file, mod.sha512())) return true;
 		}
 		return false;
+	}
+
+	private static boolean isMod(PackList.Entry file) {
+		return file.name().endsWith(".jar") && !file.id().equals(PackList.HELPER);
+	}
+
+	/** Whether more than a third of the installed mods is gone and the player has not declined to get them back. */
+	private boolean isLost(PackList list) throws IOException {
+		if (installed == null) return false;
+		Path declined = downloads.resolve(ModSwitch.DECLINED);
+		if (Files.exists(declined) && Files.readString(declined).trim().equals(list.version())) return false;
+		List<PackList.Entry> mods = installed.files().stream().filter(mod -> isMod(mod) && list.find(mod.id()) != null).toList();
+		long gone = 0;
+		for (PackList.Entry mod : mods) if (present(mod.name()) == null && !isPlaced(list.find(mod.id()))) gone++;
+		return gone * 3 > mods.size();
 	}
 
 	/** The list inside this mod, or null in a build without one. */
@@ -424,6 +446,7 @@ final class Updater {
 		List<Change> result = new ArrayList<>();
 		List<PackList.Entry> known = new ArrayList<>();
 		Map<String, Boolean> on = new HashMap<>();
+		boolean lost = isLost(list);
 		for (PackList.Entry mod : list.files()) {
 			if (mod.id().equals(PackList.HELPER)) {
 				if (list.isNewerThan(version)) result.add(new Change(mod, ModSwitch.FOLLOW, helper.getFileName().toString()));
@@ -434,7 +457,11 @@ final class Updater {
 			if (before != null && present(before.name()) == null && isPlaced(mod)) before = mod;
 			Path file = present(before == null ? mod.name() : before.name());
 			if (before != null) known.add(before);
-			if (file == null && before != null) continue;
+			if (file == null && before != null) {
+				if (!lost || !isMod(mod)) continue;
+				// It stays in the list of what is installed, so that it counts as deleted if the player declines.
+				before = null;
+			}
 			on.put(mod.id(), file == null ? !mod.startsOff() : !file.toString().endsWith(ModSwitch.OFF));
 			if (file == null) {
 				// Only here, where the pack never installed the file: the player's own choice is never overridden.
