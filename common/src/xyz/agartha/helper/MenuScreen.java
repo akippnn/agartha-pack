@@ -30,7 +30,7 @@ final class MenuScreen extends BoxScreen {
 	protected void init() {
 		cards = 0;
 		place(400, HEADER + ROWS * (36 + GAP) + FOOTER);
-		keyCard(Items.ARMOR_STAND, "Emotes", "Open the emote wheel", Keys.EMOTES);
+		card(Items.ARMOR_STAND, "Dances", "The dance wheel and all dances", helper.wheelKey, () -> helper.openDances(false));
 		keyCard(Items.GOAT_HORN, "Voice chat", "Microphone, volume and range", Keys.VOICE);
 		card(Items.LEATHER_CHESTPLATE, "Skins", "Pick, copy or reset your skin", null, () -> open(skins()));
 		card(Items.MUSIC_DISC_CAT, "Music", "Put a song on a disc", null, () -> open(music()));

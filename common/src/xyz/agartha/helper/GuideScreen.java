@@ -52,7 +52,8 @@ final class GuideScreen extends BoxScreen {
 			heading("Your keys");
 			key(helper.menuKey, "Agartha menu: everything below is in it");
 			key(Keys.find(Keys.VOICE), "Voice chat: microphone, volume, push to talk");
-			key(Keys.find(Keys.EMOTES), "Emote wheel");
+			key(helper.wheelKey, "Dance wheel: hold it, point with the mouse and let go");
+			key(Keys.find(Keys.EMOTES), "Other emotes");
 			key(Keys.find(Keys.FIRST_PERSON), "Show or hide your own body in first person");
 			key(Keys.find(Keys.MODEL), "Player model: gestures and editor");
 			key(minecraft.options.keyTogglePerspective, "Change camera, to see your own emotes and skin");
@@ -60,6 +61,7 @@ final class GuideScreen extends BoxScreen {
 			key(minecraft.options.keyChat, "Chat");
 			paragraph("Orange means another action uses the same key. Red means no key is set. To change keys, go to Options, Controls, Key Binds.");
 			heading("Tips");
+			paragraph("Scroll on the dance wheel for more wheels. Right-click a slot to choose another dance for it. Right-click a dancing player to join in.");
 			paragraph("Voice chat is by distance. People hear you better when you are close, and walls muffle you.");
 			paragraph("Pick a skin in the menu under Skins. Paid accounts can go back to their original skin there.");
 			paragraph("Hold a music disc and open Music in the menu to put a song on it. Then play it in a jukebox.");

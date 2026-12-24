@@ -18,6 +18,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -46,6 +47,9 @@ public final class Helper {
 	private static final SystemToast.SystemToastId NOTICE_TOAST = new SystemToast.SystemToastId(8000L);
 
 	public final KeyMapping menuKey = new KeyMapping("key.agartha.menu", InputConstants.KEY_J, KeyMapping.Category.MULTIPLAYER);
+	public final KeyMapping wheelKey = new KeyMapping("key.agartha.dances", InputConstants.KEY_B, KeyMapping.Category.MULTIPLAYER);
+	final Dances dances = new Dances();
+	private final DanceView danceView = new DanceView();
 	private static final int MAX_ROUTES = 4;
 	final Updater updater;
 	private final Loader loader;
@@ -68,6 +72,9 @@ public final class Helper {
 			started = true;
 			updater.start();
 			tuneSoundOnce();
+			readDances();
+			danceView.follow();
+			ResourcePacks.select(updater, this::settings, this::save);
 			welcomePending = !wasWelcomed();
 		}
 		if (welcomePending && client.gui.screen() instanceof TitleScreen title) {
@@ -78,13 +85,21 @@ public final class Helper {
 		refreshUpdateButton();
 		boolean pressed = false;
 		while (menuKey.consumeClick()) pressed = true;
+		boolean wheel = false;
+		while (wheelKey.consumeClick()) wheel = true;
 		if (client.getConnection() == null || client.player == null) {
 			helloSent = false;
+			danceView.end();
 			return;
 		}
-		if (!loader.serverListens()) return;
+		if (!loader.serverListens()) {
+			if (wheel) pressAfterClosing(Keys.find(Keys.EMOTES));
+			pressPending(client);
+			return;
+		}
 		if (!helloSent) {
 			helloSent = true;
+			dances.refresh();
 			JsonObject hello = new JsonObject();
 			hello.addProperty("version", loader.version());
 			hello.addProperty("paid", paidAccount());
@@ -95,13 +110,61 @@ public final class Helper {
 			if (tipTicks % TIP_REFRESH_TICKS == 0) client.gui.hud.setOverlayMessage(menuTip(), false);
 			tipTicks--;
 		}
-		if (pendingKey != null && client.gui.screen() == null) {
-			Keys.press(pendingKey);
-			pendingKey = null;
+		pressPending(client);
+		if (wheel && client.gui.screen() == null) {
+			tipTicks = 0;
+			openDances(true);
 		}
 		if (pressed) {
 			tipTicks = 0;
 			client.gui.setScreen(new MenuScreen(this));
+		}
+	}
+
+	private void pressPending(Minecraft client) {
+		if (pendingKey == null || client.gui.screen() != null) return;
+		Keys.press(pendingKey);
+		pendingKey = null;
+	}
+
+	/** @param held whether the player still holds the key for it */
+	void openDances(boolean held) {
+		dances.refresh();
+		if (dances.fillOnce()) saveDances();
+		Minecraft.getInstance().gui.setScreen(new DanceWheel(this, held));
+	}
+
+	void putDance(int slot, String name) {
+		dances.put(slot, name);
+		saveDances();
+	}
+
+	/** Reads the wheel. The first time, Emotecraft's own wheel moves to another key, so that ours can have B. */
+	private void readDances() {
+		try {
+			JsonObject settings = settings();
+			dances.read(settings.getAsJsonArray("dances"));
+			if (settings.has("wheelKeySet")) return;
+			KeyMapping emotes = Keys.find(Keys.EMOTES);
+			if (emotes != null && emotes.same(wheelKey)) {
+				emotes.setKey(InputConstants.getKey("key.keyboard.n"));
+				KeyMapping.resetMapping();
+				Minecraft.getInstance().options.save();
+			}
+			settings.addProperty("wheelKeySet", true);
+			save(settings);
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("Could not read the dance wheel", e);
+		}
+	}
+
+	private void saveDances() {
+		try {
+			JsonObject settings = settings();
+			settings.add("dances", dances.toJson());
+			save(settings);
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("Could not save the dance wheel", e);
 		}
 	}
 
@@ -113,6 +176,7 @@ public final class Helper {
 
 	/** Closes the current screen and then acts as if the player pressed this key, to open another mod's screen. */
 	void pressAfterClosing(KeyMapping key) {
+		if (key == null) return;
 		Minecraft.getInstance().gui.setScreen(null);
 		pendingKey = key;
 	}
@@ -157,9 +221,8 @@ public final class Helper {
 	 * Makes room next to the title screen's Multiplayer button and returns a join button for that space. If another mod
 	 * replaced the Multiplayer button, the join button goes to the top right corner instead.
 	 */
-	public Button joinButton(Screen titleScreen) {
-		Button join = Button.builder(Component.literal("Join Agartha"), button -> join(titleScreen))
-			.bounds(titleScreen.width - 104, 4, 100, 20).build();
+	public AbstractButton joinButton(Screen titleScreen) {
+		AbstractButton join = new JoinButton(titleScreen.width - 104, 4, 100, 20, () -> join(titleScreen));
 		for (GuiEventListener child : titleScreen.children()) {
 			if (child instanceof Button multiplayer && multiplayer.getMessage().equals(Component.translatable("menu.multiplayer"))) {
 				int half = (multiplayer.getWidth() - BUTTON_GAP) / 2;
