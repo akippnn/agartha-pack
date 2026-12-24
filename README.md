@@ -37,8 +37,9 @@ All keys can be changed in Options > Controls.
 
 ## Is it safe?
 
-- The mods are their authors' unmodified files. The game downloads them from Modrinth.
-  There are two exceptions, both on NeoForge: ImageFrame Client is [our own port](imageframe-neoforge/NOTICE.md), and
+- The mods are their authors' unmodified files. The game downloads them from Modrinth. A mod that we changed in a
+  [fork](#forks) is downloaded from the release of that fork, and `CREDITS.md` links the original.
+  There are two other exceptions, both on NeoForge: ImageFrame Client is [our own port](imageframe-neoforge/NOTICE.md), and
   ImmediatelyFast has one line changed so that it accepts Minecraft 26.4.1 (see `patch` in `pack.json`).
   `CREDITS.md` in the backup files lists every mod, its licence and its source.
 - The game downloads only over https and only from Modrinth and GitHub. The list of mods comes from the latest release here,
@@ -64,6 +65,22 @@ when the licence does not allow copies in our files. `./pack add` sets it by its
 ends up in `dist/`. Every Monday a workflow runs `./pack update` and opens a pull request if there are newer versions.
 
 `./pack --help` lists every command. The server plugin's menus and version rules are in `plugins/AgarthaPack/config.yml`.
+`./pack check` runs the tests that need no network and no game. GitHub runs them, and the build, on every push to `main` or
+`feature/**` and on every pull request.
+
+## Forks
+
+When we change a mod, we publish the change as a fork under the same licence, in a public repository of its own.
+The fork builds the files, and the pack takes them from there. Use this when a mod needs a change that its author has not
+released yet.
+
+1. Fork the mod in the account `akippnn`. Add a GitHub workflow that builds the jars and a `SHA256SUMS` file when a tag
+   that starts with `agartha-` is pushed, and publishes them as a release (for example `agartha-3.1.3-mc26.3`).
+2. Add the mod to `pack.json` with a `"fork"` entry (`repo`, `original`, `title`, `licence`, `tag`, `version`, and `needs`
+   for mods it needs), then run `./pack fork SLUG`. It reads the newest `agartha-` release, checks the files against
+   `SHA256SUMS` and writes the file names and checksums into `pack.json`. A loader without a file gets `null`.
+3. Build and test as usual. Each week `./pack update` leaves forks alone, but says when the original on Modrinth has a version
+   for our Minecraft, and then the fork can go.
 
 ## Licence
 
