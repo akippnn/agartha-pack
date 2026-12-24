@@ -3,6 +3,10 @@
 plugins { id 'net.fabricmc.fabric-loom' version "${loom_version}" }
 base { archivesName = 'agartha-helper-neoforge' }
 repositories { maven { name = 'NeoForged'; url = 'https://maven.neoforged.net/releases' } }
+repositories { exclusiveContent {
+	forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+	filter { includeGroup 'maven.modrinth' }
+} }
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	compileOnly("net.neoforged:neoforge:${project.neoforge_version}:universal") { transitive = false }
@@ -11,6 +15,9 @@ dependencies {
 	compileOnly("net.neoforged:mergetool:2.0.7:api") { transitive = false }
 	compileOnly("org.apache.maven:maven-artifact:3.9.9") { transitive = false }
 	compileOnly("net.fabricmc:fabric-loader:${project.loader_version}") { transitive = false }
+	// The dance wheel shows Emotecraft's figure. These are the versions in pack.json.
+	compileOnly("maven.modrinth:emotecraft:T9OIqPwN") { transitive = false }
+	compileOnly("maven.modrinth:player-animation-library:akwsPdPB") { transitive = false }
 }
 sourceSets.main {
 	java.srcDir '../common/src'

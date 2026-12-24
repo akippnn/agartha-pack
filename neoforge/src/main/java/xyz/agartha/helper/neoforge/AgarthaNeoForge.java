@@ -5,6 +5,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -40,6 +41,8 @@ public final class AgarthaNeoForge implements Loader {
 		modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1").optional()
 			.playToServer(Wire.HELLO, Wire.codec(Wire.HELLO), (wire, context) -> {})
 			.playToServer(Wire.CLICK, Wire.codec(Wire.CLICK), (wire, context) -> {})
+			.playToServer(Wire.PREVIEW, Wire.codec(Wire.PREVIEW), (wire, context) -> {})
+			.playToClient(Wire.DANCE, Wire.codec(Wire.DANCE), (wire, context) -> helper.receive(wire))
 			.playToClient(Wire.PANEL, Wire.codec(Wire.PANEL), (wire, context) -> helper.receive(wire))
 			.playToClient(Wire.NOTICE, Wire.codec(Wire.NOTICE), (wire, context) -> helper.receive(wire))
 			.playToClient(Wire.ROUTES, Wire.codec(Wire.ROUTES), (wire, context) -> helper.receive(wire)));
@@ -80,9 +83,9 @@ public final class AgarthaNeoForge implements Loader {
 	}
 
 	@Override
-	public boolean serverListens() {
+	public boolean serverListens(CustomPacketPayload.Type<Wire> channel) {
 		// NeoForge adds this interface to the game's connection class at run time.
-		return ((ICommonPacketListener) (Object) Minecraft.getInstance().getConnection()).hasChannel(Wire.HELLO);
+		return ((ICommonPacketListener) (Object) Minecraft.getInstance().getConnection()).hasChannel(channel);
 	}
 
 	@Override
