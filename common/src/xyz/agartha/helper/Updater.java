@@ -45,6 +45,8 @@ final class Updater {
 	private static final List<String> VOICE = List.of("plasmo-voice", "pv-addon-soundphysics");
 	/** Exists once voice chat was seen switched on, so that it is brought back only once. */
 	private static final String VOICE_BACK = "voice-back.txt";
+	/** There from the moment voice chat is to be switched on by itself until the player has been told. */
+	private static final String VOICE_NOTICE = "voice-notice.txt";
 	/** The most the start of the game waits for the list. */
 	private static final int EARLY_MS = 5_000;
 	private static final int BACKGROUND_MS = 15_000;
@@ -557,7 +559,25 @@ final class Updater {
 		for (String id : VOICE) {
 			PackList.Entry mod = list.find(id);
 			if (mod == null || installed.find(id) == null || !on.containsKey(id)) continue;
-			if (mod.needs().stream().allMatch(need -> list.find(need) == null || on.getOrDefault(need, false))) on.put(id, true);
+			if (!mod.needs().stream().allMatch(need -> list.find(need) == null || on.getOrDefault(need, false))) continue;
+			if (!on.put(id, true) && id.equals(VOICE.getFirst())) {
+				try {
+					Files.createDirectories(downloads);
+					Files.writeString(downloads.resolve(VOICE_NOTICE), "");
+				} catch (IOException e) {
+					LOGGER.warn("The player will not be told that voice chat is on again", e);
+				}
+			}
+		}
+	}
+
+	/** Returns true once after voice chat was switched on by itself, as soon as it is on. */
+	boolean takeVoiceNotice() {
+		try {
+			return Files.exists(downloads.resolve(VOICE_BACK)) && Files.deleteIfExists(downloads.resolve(VOICE_NOTICE));
+		} catch (IOException e) {
+			LOGGER.warn("Could not note that the player knows about voice chat", e);
+			return false;
 		}
 	}
 
