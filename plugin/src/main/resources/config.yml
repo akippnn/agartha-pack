@@ -30,6 +30,7 @@ panels:
     text: 'Welcome, {player}! Online: {online}. Your ping: {ping} ms.'
     buttons:
       - { label: Emotes, panel: emotes }
+      - { label: Dances, command: dance }
       - { label: Skins, panel: skins }
       - { label: Voice chat, panel: voice }
       - { label: Music discs, panel: music }
