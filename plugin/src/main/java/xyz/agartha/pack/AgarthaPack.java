@@ -61,26 +61,36 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 	@EventHandler
 	public void onJoin(PlayerJoinEvent event) {
 		Player player = event.getPlayer();
-		int grace = Math.max(MISSING_NOTICE_SECONDS + 5, getConfig().getInt("grace-seconds"));
-		getServer().getScheduler().runTaskLater(this, () -> announceMissing(player, grace - MISSING_NOTICE_SECONDS), MISSING_NOTICE_SECONDS * 20L);
-		getServer().getScheduler().runTaskLater(this, () -> check(player), grace * 20L);
+		getServer().getScheduler().runTaskLater(this, () -> announceMissing(player), MISSING_NOTICE_SECONDS * 20L);
 	}
 
 	/** Tells everyone that a player joined without the pack, and tells that player how to get it. */
-	private void announceMissing(Player player, int secondsLeft) {
-		if (!player.isOnline() || versions.containsKey(player.getUniqueId())) return;
+	private void announceMissing(Player player) {
+		if (!isHere(player) || versions.containsKey(player.getUniqueId())) return;
 		getLogger().info(player.getName() + " has no pack, client: " + player.getClientBrandName());
 		Bukkit.broadcast(Component.text(player.getName() + " joined without the Agartha pack. ", NamedTextColor.YELLOW).append(link()));
-		if (!getConfig().getBoolean("require")) return;
-		Component help = Component.text(missingHelp(player), NamedTextColor.WHITE);
+		if (getConfig().getBoolean("require")) warn(player, "You need the Agartha pack", missingHelp(player));
+	}
+
+	/** False once the player has left, also if the same player has joined again since. */
+	private static boolean isHere(Player player) {
+		return Bukkit.getPlayer(player.getUniqueId()) == player;
+	}
+
+	/** Shows why the player can't stay and how to change that, and disconnects them after a short time. */
+	private void warn(Player player, String title, String text) {
+		if (!isHere(player)) return;
+		int seconds = Math.clamp(getConfig().getInt("warning-seconds", 15), 5, 120);
+		getServer().getScheduler().runTaskLater(this, () -> check(player), seconds * 20L);
+		Component help = Component.text(text, NamedTextColor.WHITE);
 		player.sendMessage(help.appendSpace().append(link()));
 		ActionButton download = ActionButton.builder(Component.text("Get the pack"))
 			.action(DialogAction.staticAction(ClickEvent.openUrl(getConfig().getString("release-url", "")))).build();
 		player.showDialog(Dialog.create(factory -> factory.empty()
-			.base(DialogBase.builder(Component.text("You need the Agartha pack", NamedTextColor.AQUA))
+			.base(DialogBase.builder(Component.text(title, NamedTextColor.AQUA))
 				.canCloseWithEscape(false).pause(false).afterAction(DialogBase.DialogAfterAction.NONE)
 				.body(List.of(DialogBody.plainMessage(help),
-					DialogBody.plainMessage(Component.text("You will be disconnected in " + secondsLeft + " seconds.", NamedTextColor.GRAY))))
+					DialogBody.plainMessage(Component.text("You will be disconnected in " + seconds + " seconds.", NamedTextColor.GRAY))))
 				.build())
 			.type(DialogType.multiAction(List.of(download)).build())));
 		prompted.add(player.getUniqueId());
@@ -127,7 +137,10 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 		if (prompted.remove(player.getUniqueId())) player.closeDialog();
 		sendRoutes(player);
 		String latest = version("latest-version");
-		if (compare(version, latest) < 0 && !tooOld(version)) {
+		if (tooOld(version) && getConfig().getBoolean("require")) {
+			// A moment later, so that the window does not close with the loading screen.
+			getServer().getScheduler().runTaskLater(this, () -> warn(player, "Your Agartha pack is too old", tooOldText(version) + " " + updateHelp(version)), 40L);
+		} else if (compare(version, latest) < 0) {
 			getServer().getScheduler().runTaskLater(this, () -> {
 				notice(player, "Pack update " + latest, "Open /menu to get it.");
 				player.sendMessage(Component.text("Agartha pack " + latest + " is out. You have " + version + ". ", NamedTextColor.AQUA).append(link()));
@@ -153,17 +166,22 @@ public final class AgarthaPack extends JavaPlugin implements Listener, PluginMes
 
 	/** Applies the requirement to one player. */
 	private void check(Player player) {
-		if (!player.isOnline() || !getConfig().getBoolean("require")) return;
+		if (!isHere(player) || !getConfig().getBoolean("require")) return;
 		String version = versions.get(player.getUniqueId());
 		if (version != null && !tooOld(version)) return;
-		player.kick(Component.text(version == null ? "This server needs the Agartha pack." : "Your Agartha pack is " + version + ". This server needs " + minimum() + " or newer.", NamedTextColor.AQUA)
+		player.kick(Component.text(version == null ? "This server needs the Agartha pack." : tooOldText(version), NamedTextColor.AQUA)
 			.append(Component.text("\n\n" + (version == null ? missingHelp(player) : updateHelp(version)), NamedTextColor.WHITE))
 			.append(Component.text("\n\nYou can also download it here:\n" + getConfig().getString("release-url"), NamedTextColor.WHITE)));
 	}
 
-	/** Packs before 1.3 can't update themselves. */
+	private String tooOldText(String version) {
+		return "Your Agartha pack is " + version + ". This server needs " + minimum() + " or newer.";
+	}
+
+	/** Packs before 1.3 can't update themselves, 1.3 does it from a button on its title screen, and later ones before the game starts. */
 	private static String updateHelp(String version) {
-		return compare(version, "1.3") >= 0 ? "Restart the game to update it."
+		if (compare(version, "1.4") >= 0) return "Restart the game to update it.";
+		return compare(version, "1.3") >= 0 ? "Go back to the title screen, click Update ready there, then start the game again."
 			: "This version can't update itself. Delete the files that start with Agartha from your mods folder and put the new file there. After that, it updates by itself.";
 	}
 

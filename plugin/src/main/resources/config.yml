@@ -1,7 +1,7 @@
 # Players must have the Agartha pack to stay on the server. Also: /pack require on|off
 require: false
-# Seconds a player has to report the pack after joining.
-grace-seconds: 30
+# Seconds that a player without the pack, or with one that is too old, can read why before the server disconnects them.
+warning-seconds: 15
 # Players with an older pack can't stay. "server" is the version of this plugin; newer packs always work.
 minimum-version: 'server'
 # Players with an older pack see an update notice. "server" as above, so neither line needs a change for a new version.
