@@ -1,6 +1,7 @@
 package xyz.agartha.helper.neoforge;
 
 import java.nio.file.Path;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -18,6 +19,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import xyz.agartha.helper.EarlyUpdate;
 import xyz.agartha.helper.Helper;
 import xyz.agartha.helper.Loader;
 import xyz.agartha.helper.Wire;
@@ -31,6 +33,8 @@ public final class AgarthaNeoForge implements Loader {
 	public AgarthaNeoForge(IEventBus modBus, ModContainer container) {
 		version = container.getModInfo().getVersion().toString();
 		file = container.getModInfo().getOwningFile().getFile().getFilePath();
+		// The earliest point for an ordinary mod file: an early service in the same file would be read as a library, not as this mod.
+		EarlyUpdate.run(FMLPaths.CONFIGDIR.get(), file, "neoforge", version, SharedConstants.getCurrentVersion().name());
 		Helper helper = new Helper(this);
 		// Optional, because the server is Paper and does not take part in NeoForge's channel negotiation.
 		modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1").optional()
@@ -52,7 +56,6 @@ public final class AgarthaNeoForge implements Loader {
 			event.addListener(helper.joinButton(screen));
 			Button mods = helper.modsButton(screen);
 			if (mods != null) event.addListener(mods);
-			event.addListener(helper.updateButton(screen));
 		});
 	}
 
