@@ -60,6 +60,7 @@ public final class Helper {
 	private Link link;
 	private boolean started;
 	private boolean welcomePending;
+	private boolean voiceNoticePending;
 	private int tipTicks;
 	private KeyMapping pendingKey;
 
@@ -79,6 +80,11 @@ public final class Helper {
 			readDances();
 			danceView.follow();
 			welcomePending = !wasWelcomed();
+			voiceNoticePending = updater.takeVoiceNotice();
+		}
+		if (voiceNoticePending && (client.gui.screen() instanceof TitleScreen || client.player != null)) {
+			voiceNoticePending = false;
+			toast("Voice chat is on again", "It was switched on automatically, because the crash is fixed. You can switch it off under Agartha mods.");
 		}
 		if (welcomePending && client.gui.screen() instanceof TitleScreen title) {
 			welcomePending = false;

@@ -41,6 +41,12 @@ final class Updater {
 	private static final Logger LOGGER = LoggerFactory.getLogger("agartha");
 	private static final String LIST = "list.json";
 	private static final String INCLUDED = "/agartha-files/";
+	/** Voice chat and what builds on it, each after what it needs. See {@link #bringVoiceBack}. */
+	private static final List<String> VOICE = List.of("plasmo-voice", "pv-addon-soundphysics");
+	/** Exists once voice chat was seen switched on, so that it is brought back only once. */
+	private static final String VOICE_BACK = "voice-back.txt";
+	/** There from the moment voice chat is to be switched on by itself until the player has been told. */
+	private static final String VOICE_NOTICE = "voice-notice.txt";
 	/** The most the start of the game waits for the list. */
 	private static final int EARLY_MS = 5_000;
 	private static final int BACKGROUND_MS = 15_000;
@@ -124,6 +130,7 @@ final class Updater {
 		}
 		if (installed != null && !hasAny(installed)) installed = null;
 		adoptUnpacked();
+		noteVoice();
 		PackList list = PackList.parse(Download.list(loader, PackList.MAX_LIST, EARLY_MS));
 		if (!list.minecraft().equals(minecraft) || list.isOlderThan(version)) return false;
 		newest = list;
@@ -499,6 +506,7 @@ final class Updater {
 	 */
 	private List<Change> switched(PackList list, List<Change> changes, Map<String, Boolean> on) {
 		Map<String, Boolean> before = Map.copyOf(on);
+		bringVoiceBack(list, on);
 		Set<String> added = new HashSet<>();
 		for (Change change : changes) if (change.old == null) added.add(change.mod.id());
 		boolean again = true;
@@ -540,6 +548,46 @@ final class Updater {
 			if (!changed.contains(mod.id()) && on.containsKey(mod.id()) && !on.get(mod.id()).equals(before.get(mod.id())))
 				result.add(new Change(mod, ModSwitch.TURN_ON, mod.name()));
 		return result;
+	}
+
+	/**
+	 * Switches voice chat on again, once. Players were asked to switch it off in 1.4.2, where its icons crashed the game.
+	 * Voice chat that was deleted stays away, and a part stays off if something else that it needs is off.
+	 */
+	private void bringVoiceBack(PackList list, Map<String, Boolean> on) {
+		if (installed == null || Files.exists(downloads.resolve(VOICE_BACK))) return;
+		for (String id : VOICE) {
+			PackList.Entry mod = list.find(id);
+			if (mod == null || installed.find(id) == null || !on.containsKey(id)) continue;
+			if (!mod.needs().stream().allMatch(need -> list.find(need) == null || on.getOrDefault(need, false))) continue;
+			if (!on.put(id, true) && id.equals(VOICE.getFirst())) {
+				try {
+					Files.createDirectories(downloads);
+					Files.writeString(downloads.resolve(VOICE_NOTICE), "");
+				} catch (IOException e) {
+					LOGGER.warn("The player will not be told that voice chat is on again", e);
+				}
+			}
+		}
+	}
+
+	/** Returns true once after voice chat was switched on by itself, as soon as it is on. */
+	boolean takeVoiceNotice() {
+		try {
+			return Files.exists(downloads.resolve(VOICE_BACK)) && Files.deleteIfExists(downloads.resolve(VOICE_NOTICE));
+		} catch (IOException e) {
+			LOGGER.warn("Could not note that the player knows about voice chat", e);
+			return false;
+		}
+	}
+
+	/** Leaves voice chat to the player from the first start on at which it is switched on. */
+	private void noteVoice() throws IOException {
+		PackList.Entry voice = installed == null ? null : installed.find(VOICE.getFirst());
+		if (voice == null || present(voice.name()) == null || isOff(voice.name())) return;
+		Files.createDirectories(downloads);
+		Path note = downloads.resolve(VOICE_BACK);
+		if (!Files.exists(note)) Files.createFile(note);
 	}
 
 	/** The files that are neither in the mods folder nor downloaded yet. */
