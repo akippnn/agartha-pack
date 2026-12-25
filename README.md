@@ -68,6 +68,23 @@ ends up in `dist/`. Every Monday a workflow runs `./pack update` and opens a pul
 `./pack check` runs the tests that need no network and no game. GitHub runs them, and the build, on every push to `main` or
 `feature/**` and on every pull request.
 
+## Server
+
+A server needs plugins too: without them, others don't see custom player models or emotes, for example. `server.json` lists them.
+Stop the server, then run this with its folder. It adds what is missing and replaces versions that differ:
+
+```bash
+./pack server ~/minecraft-server          # install every plugin
+./pack server ~/minecraft-server --check  # change nothing, only say what is missing
+```
+
+When you add a feature that needs a plugin, add the plugin to `server.json` in the same change.
+
+Plugins that are not for this public repository go in `server.local.json` beside it, which git ignores:
+`{"plugins": [{"plugin": "ExamplePlugin", "why": "An example", "file": "~/jars/ExamplePlugin.jar"}]}`.
+`plugin` is the name in the jar's `plugin.yml`, and `file` is a jar on your computer, counted from the folder of the list if
+it is relative. The command installs and checks these like the others.
+
 ## Forks
 
 When we change a mod, we publish the change as a fork under the same licence, in a public repository of its own.

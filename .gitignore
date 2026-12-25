@@ -28,6 +28,10 @@ bin/
 
 *.DS_Store
 
+# plugins of a server that are not for this repository
+
+server.local.json
+
 # fabric
 
 run/
