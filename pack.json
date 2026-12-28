@@ -30,8 +30,8 @@
     {
       "slug": "plasmo-voice",
       "why": "Voice chat and music discs",
-      "fabric": "bh1YIAbU",
-      "neoforge": "gAcnXXPN",
+      "fabric": "solPTMM6",
+      "neoforge": "6AzI6Tjy",
       "group": "Voice and sound"
     },
     {
@@ -57,8 +57,8 @@
     {
       "slug": "chat-heads",
       "why": "Player faces in chat",
-      "fabric": "m4bPmUZV",
-      "neoforge": "3udipUbk",
+      "fabric": "sueTpSGC",
+      "neoforge": "g7Czbx8d",
       "group": "Inventory and menus"
     },
     {
@@ -77,8 +77,8 @@
     {
       "slug": "immediatelyfast",
       "why": "Faster rendering",
-      "fabric": "VMPIPJjH",
-      "neoforge": "owL1mAkO",
+      "fabric": "kzVmBemv",
+      "neoforge": "DB76inz7",
       "patch": {
         "neoforge": {
           "file": "META-INF/neoforge.mods.toml",
@@ -143,12 +143,14 @@
     {
       "slug": "puzzles-lib",
       "why": "Needed by Falling Leaves Plus",
-      "neoforge": "AdU3yiZD"
+      "neoforge": "AdU3yiZD",
+      "fabric": "l7g01Nk8"
     },
     {
       "slug": "midnightlib",
       "why": "Needed by ImageFrame Client",
-      "neoforge": "rcbT5Dbg"
+      "neoforge": "rcbT5Dbg",
+      "fabric": "n4pHdjGi"
     },
     {
       "slug": "clientsort",
@@ -289,7 +291,8 @@
       "slug": "reeses-sodium-options",
       "why": "A clearer graphics settings screen",
       "fabric": "Yswi3f0r",
-      "group": "Speed"
+      "group": "Speed",
+      "neoforge": "jLDjAA5K"
     },
     {
       "slug": "entityculling",
@@ -409,16 +412,16 @@
     {
       "slug": "sound",
       "why": "New sounds for menus, items and blocks",
-      "fabric": "SrUFUAET",
-      "neoforge": "X4ruyxQC",
+      "fabric": "C9J3ROxR",
+      "neoforge": "4qbPIL7q",
       "download": "modrinth",
       "group": "Voice and sound"
     },
     {
       "slug": "mru",
       "why": "Needed by Sounds",
-      "fabric": "7F7oXO1E",
-      "neoforge": "nmiCwx8c",
+      "fabric": "cruacA1y",
+      "neoforge": "CvCtELZ2",
       "download": "modrinth"
     },
     {
@@ -433,7 +436,8 @@
       "why": "Particles for each potion effect",
       "fabric": "tu66h2VX",
       "download": "modrinth",
-      "group": "World effects"
+      "group": "World effects",
+      "neoforge": "iiuGrGR1"
     },
     {
       "slug": "particle-interactions",
@@ -452,7 +456,7 @@
     },
     {
       "slug": "baguettelib",
-      "why": "Needed by Particular ✨ Reforged",
+      "why": "Needed by Particular \u2728 Reforged",
       "fabric": "92IBVUV2",
       "neoforge": "6KYyVRCm"
     },
@@ -490,8 +494,8 @@
     {
       "slug": "architectury-api",
       "why": "Needed by Smooth Hover",
-      "fabric": "xs4eFplq",
-      "neoforge": "ChRVOPQa"
+      "fabric": "QlKFQWl8",
+      "neoforge": "4NnMLIWV"
     },
     {
       "slug": "smooth-scroll",
@@ -713,7 +717,7 @@
     {
       "slug": "kotlin-for-forge",
       "why": "Needed by Resourcify",
-      "neoforge": "XGrr806v"
+      "neoforge": "7rxxcxhC"
     },
     {
       "slug": "lambdynamiclights",
@@ -805,8 +809,8 @@
     {
       "slug": "fresh-animations",
       "why": "Mobs move like in the trailers",
-      "fabric": "xfE3qfr5",
-      "neoforge": "xfE3qfr5",
+      "fabric": "2xpwnIdv",
+      "neoforge": "2xpwnIdv",
       "download": "modrinth",
       "group": "Resource packs",
       "needs": [
@@ -937,7 +941,8 @@
       "group": "Resource packs",
       "needs": [
         "particle-effects"
-      ]
+      ],
+      "neoforge": "z91iEHa2"
     },
     {
       "slug": "tools-and-utils",
